@@ -1,0 +1,2212 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AWS SAA-C03 Practice Exam — Interactive Study App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            aws: {
+              orange: '#FF9900',
+              dark: '#0F172A',
+              card: '#1E293B',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.5); }
+    pre { white-space: pre-wrap; word-break: break-word; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-amber-500/30">
+
+  <!-- Top Navigation & Stats Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">AWS SAA-C03 Practice</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">100 Verified Questions • Solutions Architect Associate</p>
+        </div>
+      </div>
+
+      <!-- Live Telemetry Pills -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Score Pill -->
+        <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-xs font-medium" title="Overall Score">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="stat-score">0 / 0</span>
+          <span id="stat-pct" class="text-slate-400 hidden md:inline">(0%)</span>
+        </div>
+
+        <!-- Streak Pill -->
+        <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-xs font-medium" title="Current Correct Streak">
+          <span>🔥</span>
+          <span id="stat-streak">0</span>
+        </div>
+
+        <!-- Mode Toggle: Instant vs Batch -->
+        <button id="mode-toggle" onclick="toggleExamMode()" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition" title="Switch between Instant Feedback and Batch Exam Mode">
+          <span id="mode-label">Instant Check</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition" aria-label="Toggle theme" title="Toggle Dark/Light Mode">
+          <svg id="icon-sun" class="w-4 h-4 text-amber-400 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="icon-moon" class="w-4 h-4 text-slate-700 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Overall Progress Bar -->
+    <div class="w-full h-1 bg-slate-200 dark:bg-slate-800">
+      <div id="overall-progress" class="h-full bg-amber-500 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- Batch & Filter Control Strip -->
+  <div class="border-b border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/40">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+      <!-- Batch Selector Pills -->
+      <div id="batch-bar" class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 max-w-full">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Actions: Review Missed & Reset -->
+      <div class="flex items-center gap-2 ml-auto">
+        <button id="btn-review-missed" onclick="selectMissedFilter()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-rose-400 dark:hover:border-rose-500/60">
+          <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+          <span>Review Missed</span>
+          <span id="missed-count" class="px-1.5 py-0.2 rounded-md bg-rose-500/15 text-rose-600 dark:text-rose-400 font-semibold">0</span>
+        </button>
+
+        <button onclick="openResetModal()" class="px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Reset Progress">
+          Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Study Workspace -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col">
+
+    <!-- Empty State (e.g. Review Missed when 0 missed) -->
+    <div id="empty-state" class="hidden my-auto text-center py-16 px-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60">
+      <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center mx-auto mb-4 text-xl">✓</div>
+      <h2 class="text-lg font-semibold mb-1">No Missed Questions!</h2>
+      <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-6">You currently have zero missed questions in your review queue. Select any batch above to keep practicing.</p>
+      <button onclick="selectBatch(0)" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold text-sm transition">
+        Go to Batch 1 (Q1–10)
+      </button>
+    </div>
+
+    <!-- Active Question Container -->
+    <div id="quiz-container" class="flex flex-col gap-5">
+
+      <!-- Question Mini Navigator Dots -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div id="question-dots" class="flex flex-wrap items-center gap-1.5">
+          <!-- Dots injected via JS -->
+        </div>
+        <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">
+          <span id="batch-title">Batch 1 (Questions 1–10)</span>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <article class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-5 sm:p-8 transition-all">
+        <!-- Card Meta Header -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-4 border-b border-slate-100 dark:border-slate-800/80">
+          <div class="flex items-center gap-2">
+            <span id="q-number" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 font-mono text-xs font-semibold">
+              Question 1 of 100
+            </span>
+            <span id="q-topic" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs font-medium">
+              Exam Topic 1
+            </span>
+          </div>
+
+          <span id="q-multi-badge" class="hidden px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 text-xs font-semibold">
+            Select TWO
+          </span>
+        </div>
+
+        <!-- Question Prompt -->
+        <div id="q-text" class="text-base sm:text-[17px] leading-relaxed font-medium text-slate-800 dark:text-slate-100 space-y-3 mb-6">
+          <!-- Question body -->
+        </div>
+
+        <!-- Policy / Code snippet if present -->
+        <div id="q-code-block" class="hidden mb-6 rounded-xl bg-slate-950 text-slate-200 border border-slate-800 p-4 font-mono text-xs overflow-x-auto"></div>
+
+        <!-- Answer Choices -->
+        <div id="options-list" class="space-y-3" role="group" aria-label="Answer choices">
+          <!-- Options injected via JS -->
+        </div>
+
+        <!-- Feedback & Architectural Explanation Drawer -->
+        <div id="feedback-box" class="hidden mt-6 rounded-2xl border p-4 sm:p-5 transition-all">
+          <div class="flex items-start gap-3">
+            <div id="feedback-icon" class="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 font-bold text-sm mt-0.5"></div>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <h3 id="feedback-title" class="text-sm font-bold"></h3>
+                <span id="feedback-correct-ans" class="text-xs font-mono font-semibold px-2 py-0.5 rounded-md"></span>
+              </div>
+              <p id="feedback-explanation" class="text-sm leading-relaxed text-slate-700 dark:text-slate-300"></p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Bottom Action & Navigation Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <button id="btn-prev" onclick="prevQuestion()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium text-slate-700 dark:text-slate-300 disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-1.5">
+          <span>←</span>
+          <span>Previous</span>
+        </button>
+
+        <!-- Keyboard Hint -->
+        <div class="hidden lg:flex items-center gap-3 text-[11px] text-slate-400 dark:text-slate-500">
+          <span><kbd class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono">1-5</kbd> or <kbd class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono">A-E</kbd> Select</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono">Enter</kbd> Check / Next</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono">←/→</kbd> Navigate</span>
+        </div>
+
+        <div class="flex items-center gap-2.5 ml-auto sm:ml-0">
+          <!-- Batch Submit Button (shown in Batch Mode) -->
+          <button id="btn-submit-batch" onclick="submitCurrentBatch()" class="hidden px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition">
+            Submit Batch
+          </button>
+
+          <!-- Check Answer Button (Instant Mode) -->
+          <button id="btn-check" onclick="checkCurrentAnswer()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:pointer-events-none text-slate-950 text-sm font-semibold shadow-sm transition">
+            Check Answer
+          </button>
+
+          <!-- Next Button -->
+          <button id="btn-next" onclick="nextQuestion()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium text-slate-700 dark:text-slate-300 transition flex items-center gap-1.5">
+            <span id="btn-next-label">Next</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Batch Summary Banner (shown when all 10 in batch are graded) -->
+      <div id="batch-summary" class="hidden rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h3 id="batch-summary-title" class="text-base font-bold text-amber-600 dark:text-amber-400">Batch Complete!</h3>
+          <p id="batch-summary-desc" class="text-sm text-slate-600 dark:text-slate-300 mt-0.5"></p>
+        </div>
+        <button id="btn-next-batch" onclick="advanceToNextBatch()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-semibold shrink-0 transition">
+          Next Batch →
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Custom Reset Confirmation Modal (No window.confirm) -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-xl">
+      <h3 class="text-base font-bold mb-2">Reset All Progress?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">This will clear your saved answers, score, streak, and missed questions list across all 100 questions.</p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Cancel</button>
+        <button onclick="confirmReset()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition">Reset Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-medium shadow-lg border border-slate-700 opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    // =========================================================================
+    // FULL VERIFIED DATASET: ALL 100 AWS SAA-C03 QUESTIONS
+    // =========================================================================
+    const QUESTIONS = [
+      {
+        id: 1,
+        topic: "Exam Topic 1",
+        text: "A solutions architect is designing the cloud architecture for a new application being deployed on AWS. The process should run in parallel while adding and removing application nodes as needed based on the number of jobs to be processed. The processor application is stateless. The solutions architect must ensure that the application is loosely coupled and the job items are durably stored.\n\nWhich design should the solutions architect use?",
+        options: {
+          A: "Create an Amazon SNS topic to send the jobs that need to be processed. Create an Amazon Machine Image (AMI) that consists of the processor application. Create a launch configuration that uses the AMI. Create an Auto Scaling group using the launch configuration. Set the scaling policy for the Auto Scaling group to add and remove nodes based on CPU usage.",
+          B: "Create an Amazon SQS queue to hold the jobs that need to be processed. Create an Amazon Machine Image (AMI) that consists of the processor application. Create a launch configuration that uses the AMI. Create an Auto Scaling group using the launch configuration. Set the scaling policy for the Auto Scaling group to add and remove nodes based on network usage.",
+          C: "Create an Amazon SQS queue to hold the jobs that need to be processed. Create an Amazon Machine Image (AMI) that consists of the processor application. Create a launch template that uses the AMI. Create an Auto Scaling group using the launch template. Set the scaling policy for the Auto Scaling group to add and remove nodes based on the number of items in the SQS queue.",
+          D: "Create an Amazon SNS topic to send the jobs that need to be processed. Create an Amazon Machine Image (AMI) that consists of the processor application. Create a launch template that uses the AMI. Create an Auto Scaling group using the launch template. Set the scaling policy for the Auto Scaling group to add and remove nodes based on the number of messages published to the SNS topic."
+        },
+        answer: ["C"],
+        explanation: "Amazon SQS provides durable storage for job items and decouples components (SNS is pub/sub and does not durably store messages). Scaling an EC2 Auto Scaling group using a Launch Template based on the SQS queue depth (ApproximateNumberOfMessages) directly scales compute nodes based on the number of jobs waiting to be processed."
+      },
+      {
+        id: 2,
+        topic: "Exam Topic 1",
+        text: "A company runs a shopping application that uses Amazon DynamoDB to store customer information. In case of data corruption, a solutions architect needs to design a solution that meets a recovery point objective (RPO) of 15 minutes and a recovery time objective (RTO) of 1 hour.\n\nWhat should the solutions architect recommend to meet these requirements?",
+        options: {
+          A: "Configure DynamoDB global tables. For RPO recovery, point the application to a different AWS Region.",
+          B: "Configure DynamoDB point-in-time recovery. For RPO recovery, restore to the desired point in time.",
+          C: "Export the DynamoDB data to Amazon S3 Glacier on a daily basis. For RPO recovery, import the data from S3 Glacier to DynamoDB.",
+          D: "Schedule Amazon Elastic Block Store (Amazon EBS) snapshots for the DynamoDB table every 15 minutes. For RPO recovery, restore the DynamoDB table by using the EBS snapshot."
+        },
+        answer: ["B"],
+        explanation: "DynamoDB Point-in-Time Recovery (PITR) provides continuous backups of your DynamoDB table data, allowing you to restore the table to any second in the preceding 35 days—easily meeting a 15-minute RPO and 1-hour RTO. Global tables replicate corruption across Regions, daily exports miss the 15-minute RPO, and DynamoDB does not expose underlying EBS volumes."
+      },
+      {
+        id: 3,
+        topic: "Exam Topic 1",
+        text: "A company is hosting a web application on AWS using a single Amazon EC2 instance that stores user-uploaded documents in an Amazon EBS volume. For better scalability and availability, the company duplicated the architecture and created a second EC2 instance and EBS volume in another Availability Zone, placing both behind an Application Load Balancer. After completing this change, users reported that, each time they refreshed the website, they could see one subset of their documents or the other, but never all of the documents at the same time.\n\nWhat should a solutions architect propose to ensure users see all of their documents at once?",
+        options: {
+          A: "Copy the data so both EBS volumes contain all the documents.",
+          B: "Configure the Application Load Balancer to direct a user to the server with the documents.",
+          C: "Copy the data from both EBS volumes to Amazon EFS. Modify the application to save new documents to Amazon EFS.",
+          D: "Configure the Application Load Balancer to send the request to both servers. Return each document from the correct server."
+        },
+        answer: ["C"],
+        explanation: "Amazon EFS provides shared, elastic NFS file storage that can be mounted concurrently across multiple EC2 instances in multiple Availability Zones. Moving existing documents to EFS and saving new ones there gives all instances a single shared source of truth. Separate EBS volumes will continue to drift out of sync."
+      },
+      {
+        id: 4,
+        topic: "Exam Topic 1",
+        text: "A company is planning to use an Amazon DynamoDB table for data storage. The company is concerned about cost optimization. The table will not be used on most mornings. In the evenings, the read and write traffic will often be unpredictable. When traffic spikes occur, they will happen very quickly.\n\nWhat should a solutions architect recommend?",
+        options: {
+          A: "Create a DynamoDB table in on-demand capacity mode.",
+          B: "Create a DynamoDB table with a global secondary index.",
+          C: "Create a DynamoDB table with provisioned capacity and auto scaling.",
+          D: "Create a DynamoDB table in provisioned capacity mode, and configure it as a global table."
+        },
+        answer: ["A"],
+        explanation: "DynamoDB On-Demand capacity mode is built for unpredictable workloads with sudden, rapid traffic spikes and idle periods (like mornings with zero traffic). You pay only per read/write request with zero idle capacity charges, whereas Auto Scaling reacts too slowly to sudden spikes."
+      },
+      {
+        id: 5,
+        topic: "Exam Topic 1",
+        text: "An application allows users at a company's headquarters to access product data. The product data is stored in an Amazon RDS MySQL DB instance. The operations team has isolated an application performance slowdown and wants to separate read traffic from write traffic. A solutions architect needs to optimize the application's performance quickly.\n\nWhat should the solutions architect recommend?",
+        options: {
+          A: "Change the existing database to a Multi-AZ deployment. Serve the read requests from the primary Availability Zone.",
+          B: "Change the existing database to a Multi-AZ deployment. Serve the read requests from the secondary Availability Zone.",
+          C: "Create read replicas for the database. Configure the read replicas with half of the compute and storage resources as the source database.",
+          D: "Create read replicas for the database. Configure the read replicas with the same compute and storage resources as the source database."
+        },
+        answer: ["D"],
+        explanation: "Amazon RDS Read Replicas offload read traffic from the primary DB instance (Multi-AZ standbys cannot serve read traffic). Configuring read replicas with the same compute and storage resources as the primary avoids replication lag and performance bottlenecks."
+      },
+      {
+        id: 6,
+        topic: "Exam Topic 1",
+        text: "A company hosts a containerized web application on a fleet of on-premises servers that process incoming requests. The number of requests is growing quickly. The on-premises servers cannot handle the increased number of requests. The company wants to move the application to AWS with minimum code changes and minimum development effort.\n\nWhich solution will meet these requirements with the LEAST operational overhead?",
+        options: {
+          A: "Use AWS Fargate on Amazon Elastic Container Service (Amazon ECS) to run the containerized web application with Service Auto Scaling. Use an Application Load Balancer to distribute the incoming requests.",
+          B: "Use two Amazon EC2 instances to host the containerized web application. Use an Application Load Balancer to distribute the incoming requests.",
+          C: "Use AWS Lambda with new code that uses one of the supported languages. Create multiple Lambda functions to support the load. Use Amazon API Gateway as an entry point to the Lambda functions.",
+          D: "Use a high performance computing (HPC) solution such as AWS ParallelCluster to establish an HPC cluster that can process the incoming requests at the appropriate scale."
+        },
+        answer: ["A"],
+        explanation: "Running containers on Amazon ECS with AWS Fargate eliminates server provisioning, OS patching, and cluster scaling overhead while requiring zero code changes to the existing container image. Rewriting for Lambda requires heavy development effort, and EC2 requires server management."
+      },
+      {
+        id: 7,
+        topic: "Exam Topic 1",
+        text: "A company that hosts its web application on AWS wants to ensure all Amazon EC2 instances, Amazon RDS DB instances, and Amazon Redshift clusters are configured with tags. The company wants to minimize the effort of configuring and operating this check.\n\nWhat should a solutions architect do to accomplish this?",
+        options: {
+          A: "Use AWS Config rules to define and detect resources that are not properly tagged.",
+          B: "Use Cost Explorer to display resources that are not properly tagged. Tag those resources manually.",
+          C: "Write API calls to check all resources for proper tag allocation. Periodically run the code on an EC2 instance.",
+          D: "Write API calls to check all resources for proper tag allocation. Schedule an AWS Lambda function through Amazon CloudWatch to periodically run the code."
+        },
+        answer: ["A"],
+        explanation: "AWS Config includes a managed rule ('required-tags') that continuously and automatically evaluates EC2, RDS, and Redshift resources for required tags without writing or maintaining custom scripts."
+      },
+      {
+        id: 8,
+        topic: "Exam Topic 1",
+        text: "A company recently signed a contract with an AWS Managed Service Provider (MSP) Partner for help with an application migration initiative. A solutions architect needs to share an Amazon Machine Image (AMI) from an existing AWS account with the MSP Partner's AWS account. The AMI is backed by Amazon Elastic Block Store (Amazon EBS) and uses a customer managed customer master key (CMK) to encrypt EBS volume snapshots.\n\nWhat is the MOST secure way for the solutions architect to share the AMI with the MSP Partner's AWS account?",
+        options: {
+          A: "Make the encrypted AMI and snapshots publicly available. Modify the CMK's key policy to allow the MSP Partner's AWS account to use the key.",
+          B: "Modify the launchPermission property of the AMI. Share the AMI with the MSP Partner's AWS account only. Modify the CMK's key policy to allow the MSP Partner's AWS account to use the key.",
+          C: "Modify the launchPermission property of the AMI. Share the AMI with the MSP Partner's AWS account only. Modify the CMK's key policy to trust a new CMK that is owned by the MSP Partner for encryption.",
+          D: "Export the AMI from the source account to an Amazon S3 bucket in the MSP Partner's AWS account. Encrypt the S3 bucket with a CMK that is owned by the MSP Partner. Copy and launch the AMI in the MSP Partner's AWS account."
+        },
+        answer: ["B"],
+        explanation: "To securely share an encrypted AMI with a specific external account, you update the AMI's launchPermission attribute to grant access exclusively to the MSP Partner's AWS account ID, and update the KMS CMK's key policy to allow that account to use the key to decrypt the underlying EBS snapshots."
+      },
+      {
+        id: 9,
+        topic: "Exam Topic 1",
+        text: "A company uses NFS to store large video files in on-premises network attached storage. Each video file ranges in size from 1 MB to 500 GB. The total storage is 70 TB and is no longer growing. The company decides to migrate the video files to Amazon S3. The company must migrate the video files as soon as possible while using the least possible network bandwidth.\n\nWhich solution will meet these requirements?",
+        options: {
+          A: "Create an S3 bucket. Create an IAM role that has permissions to write to the S3 bucket. Use the AWS CLI to copy all files locally to the S3 bucket.",
+          B: "Create an AWS Snowball Edge job. Receive a Snowball Edge device on premises. Use the Snowball Edge client to transfer data to the device. Return the device so that AWS can import the data into Amazon S3.",
+          C: "Deploy an S3 File Gateway on premises. Create a public service endpoint to connect to the S3 File Gateway. Create an S3 bucket. Create a new NFS file share on the S3 File Gateway. Point the new file share to the S3 bucket. Transfer the data from the existing NFS file share to the S3 File Gateway.",
+          D: "Set up an AWS Direct Connect connection between the on-premises network and AWS. Deploy an S3 File Gateway on premises. Create a public virtual interface (VIF) to connect to the S3 File Gateway. Create an S3 bucket. Create a new NFS file share on the S3 File Gateway. Point the new file share to the S3 bucket. Transfer the data from the existing NFS file share to the S3 File Gateway."
+        },
+        answer: ["B"],
+        explanation: "AWS Snowball Edge (80 TB usable capacity) transfers 70 TB offline via physical shipping without consuming any WAN/internet bandwidth and avoids the weeks-long lead time required to provision a new AWS Direct Connect circuit."
+      },
+      {
+        id: 10,
+        topic: "Exam Topic 1",
+        text: "A development team needs to host a website that will be accessed by other teams. The website contents consist of HTML, CSS, client-side JavaScript, and images.\n\nWhich method is the MOST cost-effective for hosting the website?",
+        options: {
+          A: "Containerize the website and host it in AWS Fargate.",
+          B: "Create an Amazon S3 bucket and host the website there.",
+          C: "Deploy a web server on an Amazon EC2 instance to host the website.",
+          D: "Configure an Application Load Balancer with an AWS Lambda target that uses the Express.js framework."
+        },
+        answer: ["B"],
+        explanation: "Because the website consists purely of static client-side assets (HTML, CSS, JS, images), hosting it directly on Amazon S3 Static Website Hosting eliminates compute/server costs and is the cheapest option."
+      },
+      {
+        id: 11,
+        topic: "Exam Topic 1",
+        text: "A company is launching a new application and will display application metrics on an Amazon CloudWatch dashboard. The company's product manager needs to access this dashboard periodically. The product manager does not have an AWS account. A solutions architect must provide access to the product manager by following the principle of least privilege.\n\nWhich solution will meet these requirements?",
+        options: {
+          A: "Share the dashboard from the CloudWatch console. Enter the product manager's email address, and complete the sharing step. Provide a shareable link for the dashboard to the product manager.",
+          B: "Create an IAM user specifically for the product manager. Attach the CloudWatchReadOnlyAccess managed policy to the user. Share the new login credentials with the product manager. Share the browser URL of the correct dashboard with the product manager.",
+          C: "Create an IAM user for the company's employees. Attach the ViewOnlyAccess AWS managed policy to the IAM user. Share the new login credentials with the product manager. Ask the product manager to navigate to the CloudWatch console and locate the dashboard by name in the Dashboards section.",
+          D: "Deploy a bastion server in a public subnet. When the product manager requires access to the dashboard, start the server and share the RDP credentials. On the bastion server, ensure that the browser is configured to open the dashboard URL with cached AWS credentials that have appropriate permissions to view the dashboard."
+        },
+        answer: ["A"],
+        explanation: "Amazon CloudWatch supports sharing individual dashboards with users who do not have AWS accounts by specifying their email address and password via the CloudWatch console, granting least-privilege read access to that single dashboard only."
+      },
+      {
+        id: 12,
+        topic: "Exam Topic 1",
+        text: "A company hosts an application on multiple Amazon EC2 instances. The application processes messages from an Amazon SQS queue, writes to an Amazon RDS table, and deletes the message from the queue. Occasional duplicate records are found in the RDS table. The SQS queue does not contain any duplicate messages.\n\nWhat should a solutions architect do to ensure messages are being processed once only?",
+        options: {
+          A: "Use the CreateQueue API call to create a new queue.",
+          B: "Use the AddPermission API call to add appropriate permissions.",
+          C: "Use the ReceiveMessage API call to set an appropriate wait time.",
+          D: "Use the ChangeMessageVisibility API call to increase the visibility timeout."
+        },
+        answer: ["D"],
+        explanation: "When a worker takes longer to process a message than the SQS visibility timeout, SQS makes the message visible again to other workers, causing duplicate processing. Increasing the visibility timeout (via ChangeMessageVisibility or queue settings) prevents another worker from grabbing the in-flight message."
+      },
+      {
+        id: 13,
+        topic: "Exam Topic 1",
+        text: "A company's containerized application runs on an Amazon EC2 instance. The application needs to download security certificates before it can communicate with other business applications. The company wants a highly secure solution to encrypt and decrypt the certificates in near real time. The solution also needs to store data in highly available storage after the data is encrypted.\n\nWhich solution will meet these requirements with the LEAST operational overhead?",
+        options: {
+          A: "Create AWS Secrets Manager secrets for encrypted certificates. Manually update the certificates as needed. Control access to the data by using fine-grained IAM access.",
+          B: "Create an AWS Lambda function that uses the Python cryptography library to receive and perform encryption operations. Store the function in an Amazon S3 bucket.",
+          C: "Create an AWS Key Management Service (AWS KMS) customer managed key. Allow the EC2 role to use the KMS key for encryption operations. Store the encrypted data on Amazon S3.",
+          D: "Create an AWS Key Management Service (AWS KMS) customer managed key. Allow the EC2 role to use the KMS key for encryption operations. Store the encrypted data on Amazon Elastic Block Store (Amazon EBS) volumes."
+        },
+        answer: ["C"],
+        explanation: "AWS KMS performs near real-time cryptographic operations managed via IAM roles without custom cryptography code, and Amazon S3 provides highly available, multi-AZ durable storage (whereas EBS is restricted to a single Availability Zone)."
+      },
+      {
+        id: 14,
+        topic: "Exam Topic 1",
+        text: "A company runs its infrastructure on AWS and has a registered base of 700,000 users for its document management application. The company intends to create a product that converts large .pdf files to .jpg image files. The .pdf files average 5 MB in size. The company needs to store the original files and the converted files. A solutions architect must design a scalable solution to accommodate demand that will grow rapidly over time.\n\nWhich solution meets these requirements MOST cost-effectively?",
+        options: {
+          A: "Save the .pdf files to Amazon S3. Configure an S3 PUT event to invoke an AWS Lambda function to convert the files to .jpg format and store them back in Amazon S3.",
+          B: "Save the .pdf files to Amazon DynamoDB. Use the DynamoDB Streams feature to invoke an AWS Lambda function to convert the files to .jpg format and store them back in DynamoDB.",
+          C: "Upload the .pdf files to an AWS Elastic Beanstalk application that includes Amazon EC2 instances, Amazon Elastic Block Store (Amazon EBS) storage, and an Auto Scaling group. Use a program in the EC2 instances to convert the files to .jpg format. Save the .pdf files and the .jpg files in the EBS store.",
+          D: "Upload the .pdf files to an AWS Elastic Beanstalk application that includes Amazon EC2 instances, Amazon Elastic File System (Amazon EFS) storage, and an Auto Scaling group. Use a program in the EC2 instances to convert the files to .jpg format. Save the .pdf files and the .jpg files in the EFS store."
+        },
+        answer: ["A"],
+        explanation: "Amazon S3 + S3 Event Notifications + AWS Lambda is completely serverless, scales automatically with upload spikes, and avoids paying for idle compute. DynamoDB has a strict 400 KB item size limit, ruling out 5 MB PDFs."
+      },
+      {
+        id: 15,
+        topic: "Exam Topic 1",
+        text: "A solutions architect is developing a multiple-subnet VPC architecture. The solution will consist of six subnets in two Availability Zones. The subnets are defined as public, private, and dedicated for databases. Only the Amazon EC2 instances running in the private subnets should be able to access a database.\n\nWhich solution meets these requirements?",
+        options: {
+          A: "Create a new route table that excludes the route to the public subnets' CIDR block. Associate the route table to the database subnets.",
+          B: "Create a security group that denies ingress from the security group used by instances in the public subnet. Attach the security group to an Amazon RDS DB instance.",
+          C: "Create a security group that allows ingress from the security group used by instances in the private subnet. Attach the security group to an Amazon RDS DB instance.",
+          D: "Create a new peering connection between the public subnets and the private subnets. Create a different peering connection between the private subnets and the database subnets."
+        },
+        answer: ["C"],
+        explanation: "Security groups are stateful and implicitly deny all inbound traffic unless explicitly allowed (they do not support explicit deny rules). Allowing ingress solely from the private EC2 instances' security group ID isolates the RDS database from all other traffic."
+      },
+      {
+        id: 16,
+        topic: "Exam Topic 1",
+        text: "A company is storing sensitive user information in an Amazon S3 bucket. The company wants to provide secure access to this bucket from the application tier running on Amazon EC2 instances inside a VPC.\n\nWhich combination of steps should a solutions architect take to accomplish this? (Select TWO.)",
+        options: {
+          A: "Configure a VPC gateway endpoint for Amazon S3 within the VPC.",
+          B: "Create a bucket policy to make the objects in the S3 bucket public.",
+          C: "Create a bucket policy that limits access to only the application tier running in the VPC.",
+          D: "Create an IAM user with an S3 access policy and copy the IAM credentials to the EC2 instance.",
+          E: "Create a NAT instance and have the EC2 instances use the NAT instance to access the S3 bucket."
+        },
+        answer: ["A", "C"],
+        multi: true,
+        explanation: "A VPC Gateway Endpoint routes traffic to S3 privately over the internal AWS network without touching the public internet (A), and an S3 bucket policy restricting access via aws:SourceVpce or aws:SourceVpc ensures only the VPC application tier can access the bucket (C)."
+      },
+      {
+        id: 17,
+        topic: "Exam Topic 1",
+        text: "A company is running a business-critical web application on Amazon EC2 instances behind an Application Load Balancer. The EC2 instances are in an Auto Scaling group. The application uses an Amazon Aurora PostgreSQL database that is deployed in a single Availability Zone. The company wants the application to be highly available with minimum downtime and minimum loss of data.\n\nWhich solution will meet these requirements with the LEAST operational effort?",
+        options: {
+          A: "Place the EC2 instances in different AWS Regions. Use Amazon Route 53 health checks to redirect traffic. Use Aurora PostgreSQL Cross-Region Replication.",
+          B: "Configure the Auto Scaling group to use multiple Availability Zones. Configure the database as Multi-AZ. Configure an Amazon RDS Proxy instance for the database.",
+          C: "Configure the Auto Scaling group to use one Availability Zone. Generate hourly snapshots of the database. Recover the database from the snapshots in the event of a failure.",
+          D: "Configure the Auto Scaling group to use multiple AWS Regions. Write the data from the application to Amazon S3. Use S3 Event Notifications to launch an AWS Lambda function to write the data to the database."
+        },
+        answer: ["B"],
+        explanation: "Deploying the EC2 Auto Scaling group across multiple AZs, configuring Aurora Multi-AZ (which adds an Aurora Replica in another AZ for automatic failover), and using Amazon RDS Proxy to preserve connections during failover minimizes downtime and operational effort."
+      },
+      {
+        id: 18,
+        topic: "Exam Topic 1",
+        text: "A company is developing a two-tier web application on AWS. The company's developers have deployed the application on an Amazon EC2 instance that connects directly to a backend Amazon RDS database. The company must not hardcode database credentials in the application. The company must also implement a solution to automatically rotate the database credentials on a regular basis.\n\nWhich solution will meet these requirements with the LEAST operational overhead?",
+        options: {
+          A: "Store the database credentials in the instance metadata. Use Amazon EventBridge (Amazon CloudWatch Events) rules to run a scheduled AWS Lambda function that updates the RDS credentials and instance metadata at the same time.",
+          B: "Store the database credentials in a configuration file in an encrypted Amazon S3 bucket. Use Amazon EventBridge (Amazon CloudWatch Events) rules to run a scheduled AWS Lambda function that updates the RDS credentials and the credentials in the configuration file at the same time. Use S3 Versioning to ensure the ability to fall back to previous values.",
+          C: "Store the database credentials as a secret in AWS Secrets Manager. Turn on automatic rotation for the secret. Attach the required permission to the EC2 role to grant access to the secret.",
+          D: "Store the database credentials as encrypted parameters in AWS Systems Manager Parameter Store. Turn on automatic rotation for the encrypted parameter. Attach the required permission to the EC2 role to grant access to the encrypted parameters."
+        },
+        answer: ["C"],
+        explanation: "AWS Secrets Manager natively integrates with Amazon RDS to provide turnkey automatic credential rotation without writing custom rotation scripts (unlike SSM Parameter Store, which lacks built-in automatic rotation)."
+      },
+      {
+        id: 19,
+        topic: "Exam Topic 1",
+        text: "A company wants to run its critical applications in containers to meet requirements for scalability and availability. The company prefers to focus on maintenance of the critical applications. The company does not want to be responsible for provisioning and managing the underlying infrastructure that runs the containerized workload.\n\nWhat should a solutions architect do to meet these requirements?",
+        options: {
+          A: "Use Amazon EC2 instances, and install Docker on the instances.",
+          B: "Use Amazon Elastic Container Service (Amazon ECS) on Amazon EC2 worker nodes.",
+          C: "Use Amazon Elastic Container Service (Amazon ECS) on AWS Fargate.",
+          D: "Use Amazon EC2 instances from an Amazon Elastic Container Service (Amazon ECS)-optimized Amazon Machine Image (AMI)."
+        },
+        answer: ["C"],
+        explanation: "AWS Fargate is a serverless compute engine for containers that removes the operational responsibility of provisioning, patching, and scaling underlying EC2 virtual machines."
+      },
+      {
+        id: 20,
+        topic: "Exam Topic 1",
+        text: "A company needs the ability to analyze the log files of its proprietary application. The logs are stored in JSON format in an Amazon S3 bucket. Queries will be simple and will run on-demand. A solutions architect needs to perform the analysis with minimal changes to the existing architecture.\n\nWhat should the solutions architect do to meet these requirements with the LEAST amount of operational overhead?",
+        options: {
+          A: "Use Amazon Redshift to load all the content into one place and run the SQL queries as needed.",
+          B: "Use Amazon CloudWatch Logs to store the logs. Run SQL queries as needed from the Amazon CloudWatch console.",
+          C: "Use Amazon Athena directly with Amazon S3 to run the queries as needed.",
+          D: "Use AWS Glue to catalog the logs. Use a transient Apache Spark cluster on Amazon EMR to run the SQL queries as needed."
+        },
+        answer: ["C"],
+        explanation: "Amazon Athena is a serverless interactive query service that lets you run standard SQL queries directly against JSON files in Amazon S3 on demand with zero infrastructure management or ETL pipelines."
+      },
+      {
+        id: 21,
+        topic: "Exam Topic 1",
+        text: "A solutions architect is using Amazon S3 to design the storage architecture of a new digital media application. The media files must be resilient to the loss of an Availability Zone. Some files are accessed frequently while other files are rarely accessed in an unpredictable pattern. The solutions architect must minimize the costs of storing and retrieving the media files.\n\nWhich storage option meets these requirements?",
+        options: {
+          A: "S3 Standard",
+          B: "S3 Intelligent-Tiering",
+          C: "S3 Standard-Infrequent Access (S3 Standard-IA)",
+          D: "S3 One Zone-Infrequent Access (S3 One Zone-IA)"
+        },
+        answer: ["B"],
+        explanation: "S3 Intelligent-Tiering stores objects redundantly across multiple Availability Zones and automatically moves objects between frequent and infrequent access tiers based on changing or unpredictable access patterns with zero retrieval fees."
+      },
+      {
+        id: 22,
+        topic: "Exam Topic 1",
+        text: "A company's application integrates with multiple software-as-a-service (SaaS) sources for data collection. The company runs Amazon EC2 instances to receive the data and to upload the data to an Amazon S3 bucket for analysis. The same EC2 instance that receives and uploads the data also sends a notification to the user when an upload is complete. The company has noticed slow application performance and wants to improve the performance as much as possible.\n\nWhich solution will meet these requirements with the LEAST operational overhead?",
+        options: {
+          A: "Create an Auto Scaling group so that EC2 instances can scale out. Configure an S3 event notification to send events to an Amazon Simple Notification Service (Amazon SNS) topic when the upload to the S3 bucket is complete.",
+          B: "Create an Amazon AppFlow flow to transfer data between each SaaS source and the S3 bucket. Configure an S3 event notification to send events to an Amazon Simple Notification Service (Amazon SNS) topic when the upload to the S3 bucket is complete.",
+          C: "Create an Amazon EventBridge (Amazon CloudWatch Events) rule for each SaaS source to send output data. Configure the S3 bucket as the rule's target. Create a second EventBridge (CloudWatch Events) rule to send events when the upload to the S3 bucket is complete. Configure an Amazon Simple Notification Service (Amazon SNS) topic as the second rule's target.",
+          D: "Create a Docker container to use instead of an EC2 instance. Host the containerized application on Amazon Elastic Container Service (Amazon ECS). Configure Amazon CloudWatch Container Insights to send events to an Amazon Simple Notification Service (Amazon SNS) topic when the upload to the S3 bucket is complete."
+        },
+        answer: ["B"],
+        explanation: "Amazon AppFlow is a fully managed SaaS integration service that transfers data directly from SaaS providers into Amazon S3 without maintaining EC2 instances, while S3 Event Notifications natively publish completion events to Amazon SNS."
+      },
+      {
+        id: 23,
+        topic: "Exam Topic 1",
+        text: "A company uses 50 TB of data for reporting. The company wants to move this data from on premises to AWS. A custom application in the company's data center runs a weekly data transformation job. The company plans to pause the application until the data transfer is complete and needs to begin the transfer process as soon as possible. The data center does not have any available network bandwidth for additional workloads. A solutions architect must transfer the data and must configure the transformation job to continue to run in the AWS Cloud.\n\nWhich solution will meet these requirements with the LEAST operational overhead?",
+        options: {
+          A: "Use AWS DataSync to move the data. Create a custom transformation job by using AWS Glue.",
+          B: "Order an AWS Snowcone device to move the data. Deploy the transformation application to the device.",
+          C: "Order an AWS Snowball Edge Storage Optimized device. Copy the data to the device. Create a custom transformation job by using AWS Glue.",
+          D: "Order an AWS Snowball Edge Storage Optimized device that includes Amazon EC2 compute. Copy the data to the device. Create a new EC2 instance on AWS to run the transformation application."
+        },
+        answer: ["C"],
+        explanation: "With zero spare network bandwidth, an AWS Snowball Edge Storage Optimized device (80 TB usable capacity; Snowcone only holds 8–14 TB) transfers the 50 TB offline. Replacing the custom transformation app with serverless AWS Glue minimizes ongoing operational overhead compared to managing an EC2 instance."
+      },
+      {
+        id: 24,
+        topic: "Exam Topic 1",
+        text: "A company is implementing a new business application. The application runs on two Amazon EC2 instances and uses an Amazon S3 bucket for document storage. A solutions architect needs to ensure that the EC2 instances can access the S3 bucket.\n\nWhat should the solutions architect do to meet this requirement?",
+        options: {
+          A: "Create an IAM role that grants access to the S3 bucket. Attach the role to the EC2 instances.",
+          B: "Create an IAM policy that grants access to the S3 bucket. Attach the policy to the EC2 instances.",
+          C: "Create an IAM group that grants access to the S3 bucket. Attach the group to the EC2 instances.",
+          D: "Create an IAM user that grants access to the S3 bucket. Attach the user account to the EC2 instances."
+        },
+        answer: ["A"],
+        explanation: "IAM policies, groups, and users cannot be attached directly to EC2 instances. Assigning an IAM role (via an instance profile) grants temporary, automatically rotated credentials to applications running on EC2."
+      },
+      {
+        id: 25,
+        topic: "Exam Topic 1",
+        text: "A company is preparing to deploy a new serverless workload. A solutions architect must use the principle of least privilege to configure permissions that will be used to run an AWS Lambda function. An Amazon EventBridge (Amazon CloudWatch Events) rule will invoke the function.\n\nWhich solution meets these requirements?",
+        options: {
+          A: "Add an execution role to the function with lambda:InvokeFunction as the action and * as the principal.",
+          B: "Add an execution role to the function with lambda:InvokeFunction as the action and Service:amazonaws.com as the principal.",
+          C: "Add a resource-based policy to the function with lambda:* as the action and Service:events.amazonaws.com as the principal.",
+          D: "Add a resource-based policy to the function with lambda:InvokeFunction as the action and Service:events.amazonaws.com as the principal."
+        },
+        answer: ["D"],
+        explanation: "Execution roles grant a Lambda function permission to call other AWS services; to allow an external AWS service like EventBridge to invoke a Lambda function, you must attach a resource-based policy granting lambda:InvokeFunction (least privilege, not lambda:*) to the Service:events.amazonaws.com principal."
+      },
+      {
+        id: 26,
+        topic: "Exam Topic 1",
+        text: "An image-processing company has a web application that users use to upload images. The application uploads the images into an Amazon S3 bucket. The company has set up S3 event notifications to publish the object creation events to an Amazon Simple Queue Service (Amazon SQS) standard queue. The SQS queue serves as the event source for an AWS Lambda function that processes the images and sends the results to users through email.\n\nUsers report that they are receiving multiple email messages for every uploaded image. A solutions architect determines that SQS messages are invoking the Lambda function more than once, resulting in multiple email messages.\n\nWhat should the solutions architect do to resolve this issue with the LEAST operational overhead?",
+        options: {
+          A: "Set up long polling in the SQS queue by increasing the ReceiveMessage wait time to 30 seconds.",
+          B: "Change the SQS standard queue to an SQS FIFO queue. Use the message deduplication ID to discard duplicate messages.",
+          C: "Increase the visibility timeout in the SQS queue to a value that is greater than the total of the function timeout and the batch window timeout.",
+          D: "Modify the Lambda function to delete each message from the SQS queue immediately after the message is read before processing."
+        },
+        answer: ["C"],
+        explanation: "If the SQS visibility timeout is shorter than the Lambda execution + batch window time, SQS re-exposes the message before Lambda completes and deletes it, causing duplicate invocations. Increasing the visibility timeout resolves this with zero code changes."
+      },
+      {
+        id: 27,
+        topic: "Exam Topic 1",
+        text: "A company needs to keep user transaction data in an Amazon DynamoDB table. The company must retain the data for 7 years.\n\nWhat is the MOST operationally efficient solution that meets these requirements?",
+        options: {
+          A: "Use DynamoDB point-in-time recovery to back up the table continuously.",
+          B: "Use AWS Backup to create backup schedules and retention policies for the table.",
+          C: "Create an on-demand backup of the table by using the DynamoDB console. Store the backup in an Amazon S3 bucket. Set an S3 Lifecycle configuration for the S3 bucket.",
+          D: "Create an Amazon EventBridge (Amazon CloudWatch Events) rule to invoke an AWS Lambda function. Configure the Lambda function to back up the table and to store the backup in an Amazon S3 bucket. Set an S3 Lifecycle configuration for the S3 bucket."
+        },
+        answer: ["B"],
+        explanation: "PITR only retains backups for 35 days, and manual on-demand backups are not automated. AWS Backup provides a fully managed, automated backup scheduler with multi-year retention policies and cold storage tiering for DynamoDB."
+      },
+      {
+        id: 28,
+        topic: "Exam Topic 1",
+        text: "A company has applications that run on Amazon EC2 instances in a VPC. One of the applications needs to call the Amazon S3 API to store and read objects. According to the company's security regulations, no traffic from the applications is allowed to travel across the internet.\n\nWhich solution will meet these requirements?",
+        options: {
+          A: "Configure an S3 interface endpoint.",
+          B: "Configure an S3 gateway endpoint.",
+          C: "Create an S3 bucket in a private subnet.",
+          D: "Create an S3 bucket in the same Region as the EC2 instance."
+        },
+        answer: ["B"],
+        explanation: "An S3 Gateway VPC Endpoint keeps all traffic between EC2 instances in a VPC and Amazon S3 strictly inside the AWS private network—without traversing the public internet and at zero hourly cost."
+      },
+      {
+        id: 29,
+        topic: "Exam Topic 1",
+        text: "A company needs to review its AWS Cloud deployment to ensure that its Amazon S3 buckets do not have unauthorized configuration changes.\n\nWhat should a solutions architect do to accomplish this goal?",
+        options: {
+          A: "Turn on AWS Config with the appropriate rules.",
+          B: "Turn on AWS Trusted Advisor with the appropriate checks.",
+          C: "Turn on Amazon Inspector with the appropriate assessment template.",
+          D: "Turn on Amazon S3 server access logging. Configure Amazon EventBridge (Amazon CloudWatch Events)."
+        },
+        answer: ["A"],
+        explanation: "AWS Config tracks resource configuration history and evaluates S3 bucket settings against compliance rules in near real time, flagging any unauthorized configuration drift. (S3 server access logging only logs object-level data requests, not bucket configuration changes)."
+      },
+      {
+        id: 30,
+        topic: "Exam Topic 1",
+        text: "A company is migrating a distributed application to AWS. The application serves variable workloads. The legacy platform consists of a primary server that coordinates jobs across multiple compute nodes. The company wants to modernize the application with a solution that maximizes resiliency and scalability.\n\nHow should a solutions architect design the architecture to meet these requirements?",
+        options: {
+          A: "Configure an Amazon Simple Queue Service (Amazon SQS) queue as a destination for the jobs. Implement the compute nodes with Amazon EC2 instances that are managed in an Auto Scaling group. Configure EC2 Auto Scaling to use scheduled scaling.",
+          B: "Configure an Amazon Simple Queue Service (Amazon SQS) queue as a destination for the jobs. Implement the compute nodes with Amazon EC2 instances that are managed in an Auto Scaling group. Configure EC2 Auto Scaling based on the size of the queue.",
+          C: "Implement the primary server and the compute nodes with Amazon EC2 instances that are managed in an Auto Scaling group. Configure AWS CloudTrail as a destination for the jobs. Configure EC2 Auto Scaling based on the load on the primary server.",
+          D: "Implement the primary server and the compute nodes with Amazon EC2 instances that are managed in an Auto Scaling group. Configure Amazon EventBridge (Amazon CloudWatch Events) as a destination for the jobs. Configure EC2 Auto Scaling based on the load on the compute nodes."
+        },
+        answer: ["B"],
+        explanation: "Eliminating the single-point-of-failure coordinator server in favor of an Amazon SQS queue decouples job ingestion from execution, and dynamic Auto Scaling based on SQS queue depth matches compute capacity to variable demand."
+      },
+      {
+        id: 31,
+        topic: "Exam Topic 1",
+        text: "A company is building an application in the AWS Cloud. The application will store data in Amazon S3 buckets in two AWS Regions. The company must use an AWS Key Management Service (AWS KMS) customer managed key to encrypt all data that is stored in the S3 buckets. The data in both S3 buckets must be encrypted and decrypted with the same KMS key. The data and the key must be stored in each of the two Regions.\n\nWhich solution will meet these requirements with the LEAST operational overhead?",
+        options: {
+          A: "Create an S3 bucket in each Region. Configure the S3 buckets to use server-side encryption with Amazon S3 managed encryption keys (SSE-S3). Configure replication between the S3 buckets.",
+          B: "Create a customer managed multi-Region KMS key. Create an S3 bucket in each Region. Configure replication between the S3 buckets. Configure the application to use the KMS key with client-side encryption.",
+          C: "Create a customer managed KMS key and an S3 bucket in each Region. Configure the S3 buckets to use server-side encryption with Amazon S3 managed encryption keys (SSE-S3). Configure replication between the S3 buckets.",
+          D: "Create a customer managed KMS key and an S3 bucket in each Region. Configure the S3 buckets to use server-side encryption with AWS KMS keys (SSE-KMS). Configure replication between the S3 buckets."
+        },
+        answer: ["B"],
+        explanation: "Standard KMS keys are strictly single-Region. Only AWS KMS multi-Region keys share the same key ID and cryptographic key material across multiple Regions, allowing data encrypted in one Region to be decrypted in another using the exact same key."
+      },
+      {
+        id: 32,
+        topic: "Exam Topic 1",
+        text: "A bicycle sharing company is developing a multi-tier architecture to track the location of its bicycles during peak operating hours. The company wants to use these data points in its existing analytics platform. A solutions architect must determine the most viable multi-tier option to support this architecture. The data points must be accessible from the REST API.\n\nWhich action meets these requirements for storing and retrieving location data?",
+        options: {
+          A: "Use Amazon Athena with Amazon S3.",
+          B: "Use Amazon API Gateway with AWS Lambda.",
+          C: "Use Amazon QuickSight with Amazon Redshift.",
+          D: "Use Amazon API Gateway with Amazon Kinesis Data Analytics."
+        },
+        answer: ["B"],
+        explanation: "Amazon API Gateway integrated with AWS Lambda is the standard serverless architecture for exposing a REST API to ingest, store, and query location data points."
+      },
+      {
+        id: 33,
+        topic: "Exam Topic 1",
+        text: "A company is developing an application that provides order shipping statistics for retrieval by a REST API. The company wants to extract the shipping statistics, organize the data into an easy-to-read HTML format, and send the report to several email addresses at the same time every morning.\n\nWhich combination of steps should a solutions architect take to meet these requirements? (Choose two.)",
+        options: {
+          A: "Configure the application to send the data to Amazon Kinesis Data Firehose.",
+          B: "Use Amazon Simple Email Service (Amazon SES) to format the data and to send the report by email.",
+          C: "Create an Amazon EventBridge (Amazon CloudWatch Events) scheduled event that invokes an AWS Glue job to query the application's API for the data.",
+          D: "Create an Amazon EventBridge (Amazon CloudWatch Events) scheduled event that invokes an AWS Lambda function to query the application's API for the data.",
+          E: "Store the application data in Amazon S3. Create an Amazon Simple Notification Service (Amazon SNS) topic as an S3 event destination to send the report by email."
+        },
+        answer: ["B", "D"],
+        multi: true,
+        explanation: "An Amazon EventBridge scheduled rule triggers a lightweight AWS Lambda function every morning to query the REST API (D), and Amazon SES supports sending HTML-formatted emails to multiple recipients (B), whereas Amazon SNS only sends plain-text notifications."
+      },
+      {
+        id: 34,
+        topic: "Exam Topic 1",
+        text: "A company has a data ingestion workflow that consists of the following:\n• An Amazon Simple Notification Service (Amazon SNS) topic for notifications about new data deliveries\n• An AWS Lambda function to process the data and record metadata\n\nThe company observes that the ingestion workflow fails occasionally because of network connectivity issues. When such a failure occurs, the Lambda function does not ingest the corresponding data unless the company manually reruns the job.\n\nWhich combination of actions should a solutions architect take to ensure that the Lambda function ingests all data in the future? (Select TWO.)",
+        options: {
+          A: "Configure the Lambda function in multiple Availability Zones.",
+          B: "Create an Amazon Simple Queue Service (Amazon SQS) queue, and subscribe it to the SNS topic.",
+          C: "Increase the CPU and memory that are allocated to the Lambda function.",
+          D: "Increase provisioned throughput for the Lambda function.",
+          E: "Modify the Lambda function to read from an Amazon Simple Queue Service (Amazon SQS) queue."
+        },
+        answer: ["B", "E"],
+        multi: true,
+        explanation: "Introducing an SQS queue between SNS and Lambda (SNS -> SQS -> Lambda) durably buffers messages and automatically retries failed Lambda executions until they succeed or move to a dead-letter queue."
+      },
+      {
+        id: 35,
+        topic: "Exam Topic 1",
+        text: "A company's website uses an Amazon EC2 instance store for its catalog of items. The company wants to make sure that the catalog is highly available and that the catalog is stored in a durable location.\n\nWhat should a solutions architect do to meet these requirements?",
+        options: {
+          A: "Move the catalog to Amazon ElastiCache for Redis.",
+          B: "Deploy a larger EC2 instance with a larger instance store.",
+          C: "Move the catalog from the instance store to Amazon S3 Glacier Deep Archive.",
+          D: "Move the catalog to an Amazon Elastic File System (Amazon EFS) file system."
+        },
+        answer: ["D"],
+        explanation: "EC2 instance store volumes are ephemeral (data is lost if the instance stops or fails). Amazon EFS stores files redundantly across multiple Availability Zones, providing durable, highly available shared file storage for EC2 instances."
+      },
+      {
+        id: 36,
+        topic: "Exam Topic 1",
+        text: "A company stores call transcript files on a monthly basis. Users access the files randomly within 1 year of the call, but users access the files infrequently after 1 year. The company wants to optimize its solution by giving users the ability to query and retrieve files that are less than 1-year-old as quickly as possible. A delay in retrieving older files is acceptable.\n\nWhich solution will meet these requirements MOST cost-effectively?",
+        options: {
+          A: "Store individual files with tags in Amazon S3 Glacier Instant Retrieval. Query the tags to retrieve the files from S3 Glacier Instant Retrieval.",
+          B: "Store individual files in Amazon S3 Intelligent-Tiering. Use S3 Lifecycle policies to move the files to S3 Glacier Flexible Retrieval after 1 year. Query and retrieve the files that are in Amazon S3 by using Amazon Athena. Query and retrieve the files that are in S3 Glacier by using S3 Glacier Select.",
+          C: "Store individual files with tags in Amazon S3 Standard storage. Store search metadata for each archive in Amazon S3 Standard storage. Use S3 Lifecycle policies to move the files to S3 Glacier Instant Retrieval after 1 year. Query and retrieve the files by searching for metadata from Amazon S3.",
+          D: "Store individual files in Amazon S3 Standard storage. Use S3 Lifecycle policies to move the files to S3 Glacier Deep Archive after 1 year. Store search metadata in Amazon RDS. Query the files from Amazon RDS. Retrieve the files from S3 Glacier Deep Archive."
+        },
+        answer: ["B"],
+        explanation: "S3 Intelligent-Tiering optimizes storage costs for random access during the first year while allowing immediate SQL queries via Amazon Athena. Transitioning objects to S3 Glacier Flexible Retrieval after 1 year lowers archive storage costs when retrieval delays are acceptable."
+      },
+      {
+        id: 37,
+        topic: "Exam Topic 1",
+        text: "An application runs on an Amazon EC2 instance in a VPC. The application processes logs that are stored in an Amazon S3 bucket. The EC2 instance needs to access the S3 bucket without connectivity to the internet.\n\nWhich solution will provide private network connectivity to Amazon S3?",
+        options: {
+          A: "Create a gateway VPC endpoint to the S3 bucket.",
+          B: "Stream the logs to Amazon CloudWatch Logs. Export the logs to the S3 bucket.",
+          C: "Create an instance profile on Amazon EC2 to allow S3 access.",
+          D: "Create an Amazon API Gateway API with a private link to access the S3 endpoint."
+        },
+        answer: ["A"],
+        explanation: "A Gateway VPC Endpoint enables EC2 instances in private subnets to reach Amazon S3 directly over the private AWS backbone network without requiring an internet gateway or NAT gateway."
+      },
+      {
+        id: 38,
+        topic: "Exam Topic 1",
+        text: "A company wants to migrate its on-premises application to AWS. The application produces output files that vary in size from tens of gigabytes to hundreds of terabytes. The application data must be stored in a standard file system structure. The company wants a solution that scales automatically, is highly available, and requires minimum operational overhead.\n\nWhich solution will meet these requirements?",
+        options: {
+          A: "Migrate the application to run as containers on Amazon Elastic Container Service (Amazon ECS). Use Amazon S3 for storage.",
+          B: "Migrate the application to run as containers on Amazon Elastic Kubernetes Service (Amazon EKS). Use Amazon Elastic Block Store (Amazon EBS) for storage.",
+          C: "Migrate the application to Amazon EC2 instances in a Multi-AZ Auto Scaling group. Use Amazon Elastic File System (Amazon EFS) for storage.",
+          D: "Migrate the application to Amazon EC2 instances in a Multi-AZ Auto Scaling group. Use Amazon Elastic Block Store (Amazon EBS) for storage."
+        },
+        answer: ["C"],
+        explanation: "Amazon EFS provides a standard POSIX-compliant hierarchical file system that scales elastically up to petabytes without pre-provisioning and is natively Multi-AZ highly available."
+      },
+      {
+        id: 39,
+        topic: "Exam Topic 1",
+        text: "A company hosts more than 300 global websites and applications. The company requires a platform to analyze more than 30 TB of clickstream data each day.\n\nWhat should a solutions architect do to transmit and process the clickstream data?",
+        options: {
+          A: "Design an AWS Data Pipeline to archive the data to an Amazon S3 bucket and run an Amazon EMR cluster with the data to generate analytics.",
+          B: "Create an Auto Scaling group of Amazon EC2 instances to process the data and send it to an Amazon S3 data lake for Amazon Redshift to use for analysis.",
+          C: "Cache the data to Amazon CloudFront. Store the data in an Amazon S3 bucket. When an object is added to the S3 bucket, run an AWS Lambda function to process the data for analysis.",
+          D: "Collect the data from Amazon Kinesis Data Streams. Use Amazon Kinesis Data Firehose to transmit the data to an Amazon S3 data lake. Load the data in Amazon Redshift for analysis."
+        },
+        answer: ["D"],
+        explanation: "Amazon Kinesis Data Streams and Kinesis Data Firehose are purpose-built for ingesting, buffering, and delivering massive volumes (30+ TB/day) of real-time clickstream telemetry into an S3 data lake and Amazon Redshift."
+      },
+      {
+        id: 40,
+        topic: "Exam Topic 2",
+        text: "A large media company hosts a web application on AWS. The company wants to start caching confidential media files so that users around the world will have reliable access to the files. The content is stored in Amazon S3 buckets. The company must deliver the content quickly, regardless of where the requests originate geographically.\n\nWhich solution will meet these requirements?",
+        options: {
+          A: "Use AWS DataSync to connect the S3 buckets to the web application.",
+          B: "Deploy AWS Global Accelerator to connect the S3 buckets to the web application.",
+          C: "Deploy Amazon CloudFront to connect the S3 buckets to CloudFront edge servers.",
+          D: "Use Amazon Simple Queue Service (Amazon SQS) to connect the S3 buckets to the web application."
+        },
+        answer: ["C"],
+        explanation: "Amazon CloudFront caches media at global edge locations for low-latency worldwide delivery and secures confidential S3 files via Origin Access Control (OAC) and signed URLs/cookies. (Global Accelerator optimizes network routing but does not cache files)."
+      },
+      {
+        id: 41,
+        topic: "Exam Topic 2",
+        text: "A solutions architect needs to securely store a database user name and password that an application uses to access an Amazon RDS DB instance. The application that accesses the database runs on an Amazon EC2 instance. The solutions architect wants to create a secure parameter in AWS Systems Manager Parameter Store.\n\nWhat should the solutions architect do to meet this requirement?",
+        options: {
+          A: "Create an IAM role that has read access to the Parameter Store parameter. Allow Decrypt access to an AWS Key Management Service (AWS KMS) key that is used to encrypt the parameter. Assign this IAM role to the EC2 instance.",
+          B: "Create an IAM policy that allows read access to the Parameter Store parameter. Allow Decrypt access to an AWS Key Management Service (AWS KMS) key that is used to encrypt the parameter. Assign this IAM policy to the EC2 instance.",
+          C: "Create an IAM trust relationship between the Parameter Store parameter and the EC2 instance. Specify Amazon RDS as a principal in the trust policy.",
+          D: "Create an IAM trust relationship between the DB instance and the EC2 instance. Specify Systems Manager as a principal in the trust policy."
+        },
+        answer: ["A"],
+        explanation: "IAM policies cannot be assigned directly to EC2 instances; permissions (ssm:GetParameter and kms:Decrypt) must be attached to an IAM role, which is then assigned to the EC2 instance."
+      },
+      {
+        id: 42,
+        topic: "Exam Topic 2",
+        text: "A company wants to run a gaming application on Amazon EC2 instances that are part of an Auto Scaling group in the AWS Cloud. The application will transmit data by using UDP packets. The company wants to ensure that the application can scale out and in as traffic increases and decreases.\n\nWhat should a solutions architect do to meet these requirements?",
+        options: {
+          A: "Attach a Network Load Balancer to the Auto Scaling group.",
+          B: "Attach an Application Load Balancer to the Auto Scaling group.",
+          C: "Deploy an Amazon Route 53 record set with a weighted policy to route traffic appropriately.",
+          D: "Deploy a NAT instance that is configured with port forwarding to the EC2 instances in the Auto Scaling group."
+        },
+        answer: ["A"],
+        explanation: "Network Load Balancers (NLB) operate at Layer 4 and natively support UDP, TCP, and TLS traffic while integrating with EC2 Auto Scaling groups. Application Load Balancers only support HTTP/HTTPS (Layer 7)."
+      },
+      {
+        id: 43,
+        topic: "Exam Topic 2",
+        text: "An ecommerce company has an order-processing application that uses Amazon API Gateway and an AWS Lambda function. The application stores data in an Amazon Aurora PostgreSQL database. During a recent sales event, a sudden surge in customer orders occurred. Some customers experienced timeouts and the application did not process the orders of those customers. A solutions architect determined that the CPU utilization and memory utilization were high on the database because of a large number of open connections. The solutions architect needs to prevent the timeout errors while making the least possible changes to the application.\n\nWhich solution will meet these requirements?",
+        options: {
+          A: "Configure provisioned concurrency for the Lambda function. Modify the database to be a global database in multiple AWS Regions.",
+          B: "Use Amazon RDS Proxy to create a proxy for the database. Modify the Lambda function to use the RDS Proxy endpoint instead of the database endpoint.",
+          C: "Create a read replica for the database in a different AWS Region. Use query string parameters in API Gateway to route traffic to the read replica.",
+          D: "Migrate the data from Aurora PostgreSQL to Amazon DynamoDB by using AWS Database Migration Service (AWS DMS). Modify the Lambda function to use the DynamoDB table."
+        },
+        answer: ["B"],
+        explanation: "Amazon RDS Proxy pools and shares established database connections, preventing sudden bursts of Lambda invocations from exhausting Aurora CPU/memory due to connection churn—requiring only a simple endpoint URL update."
+      },
+      {
+        id: 44,
+        topic: "Exam Topic 2",
+        text: "A company wants to use the AWS Cloud to make an existing application highly available and resilient. The current version of the application resides in the company's data center. The application recently experienced data loss after a database server crashed because of an unexpected power outage.\n\nThe company needs a solution that avoids any single points of failure. The solution must give the application the ability to scale to meet user demand.\n\nWhich solution will meet these requirements?",
+        options: {
+          A: "Deploy the application servers by using Amazon EC2 instances in an Auto Scaling group across multiple Availability Zones. Use an Amazon RDS DB instance in a Multi-AZ configuration.",
+          B: "Deploy the application servers by using Amazon EC2 instances in an Auto Scaling group in a single Availability Zone. Deploy the database on an EC2 instance. Enable EC2 Auto Recovery.",
+          C: "Deploy the application servers by using Amazon EC2 instances in an Auto Scaling group across multiple Availability Zones. Use an Amazon RDS DB instance with a read replica in a single Availability Zone. Promote the read replica to replace the primary DB instance if the primary DB instance fails.",
+          D: "Deploy the application servers by using Amazon EC2 instances in an Auto Scaling group across multiple Availability Zones. Deploy the primary and secondary database servers on EC2 instances across multiple Availability Zones. Use Amazon Elastic Block Store (Amazon EBS) Multi-Attach to create shared storage between the instances."
+        },
+        answer: ["A"],
+        explanation: "A Multi-AZ EC2 Auto Scaling group eliminates compute single points of failure and scales horizontally, while RDS Multi-AZ synchronously replicates data to a standby in another AZ with automatic failover and zero data loss."
+      },
+      {
+        id: 45,
+        topic: "Exam Topic 2",
+        text: "A company is migrating an application from on-premises servers to Amazon EC2 instances. As part of the migration design requirements, a solutions architect must implement infrastructure metric alarms. The company does not need to take action if CPU utilization increases to more than 50% for a short burst of time. However, if the CPU utilization increases to more than 50% and read IOPS on the disk are high at the same time, the company needs to act as soon as possible. The solutions architect also must reduce false alarms.\n\nWhat should the solutions architect do to meet these requirements?",
+        options: {
+          A: "Create Amazon CloudWatch composite alarms where possible.",
+          B: "Create Amazon CloudWatch dashboards to visualize the metrics and react to issues quickly.",
+          C: "Create Amazon CloudWatch Synthetics canaries to monitor the application and raise an alarm.",
+          D: "Create single Amazon CloudWatch metric alarms with multiple metric thresholds where possible."
+        },
+        answer: ["A"],
+        explanation: "Amazon CloudWatch composite alarms combine multiple underlying metric alarms using Boolean logic (AND/OR), triggering an alert only when both high CPU utilization and high disk read IOPS occur simultaneously."
+      },
+      {
+        id: 46,
+        topic: "Exam Topic 2",
+        text: "A company is building a web-based application running on Amazon EC2 instances in multiple Availability Zones. The web application will provide access to a repository of text documents totaling about 900 TB in size. The company anticipates that the web application will experience periods of high demand. A solutions architect must ensure that the storage component for the text documents can scale to meet the demand of the application at all times. The company is concerned about the overall cost of the solution.\n\nWhich storage solution meets these requirements MOST cost-effectively?",
+        options: {
+          A: "Amazon Elastic Block Store (Amazon EBS)",
+          B: "Amazon Elastic File System (Amazon EFS)",
+          C: "Amazon Elasticsearch Service (Amazon ES)",
+          D: "Amazon S3"
+        },
+        answer: ["D"],
+        explanation: "Amazon S3 scales effortlessly to petabytes, handles massive concurrent request rates natively, spans multiple AZs, and costs a fraction per GB of EFS, EBS, or OpenSearch/Elasticsearch."
+      },
+      {
+        id: 47,
+        topic: "Exam Topic 2",
+        text: "A company is concerned about the security of its public web application due to recent web attacks. The application uses an Application Load Balancer (ALB). A solutions architect must reduce the risk of DDoS attacks against the application.\n\nWhat should the solutions architect do to meet this requirement?",
+        options: {
+          A: "Add an Amazon Inspector agent to the ALB.",
+          B: "Configure Amazon Macie to prevent attacks.",
+          C: "Enable AWS Shield Advanced to prevent attacks.",
+          D: "Configure Amazon GuardDuty to monitor the ALB."
+        },
+        answer: ["C"],
+        explanation: "AWS Shield Advanced provides dedicated, always-on Distributed Denial of Service (DDoS) detection and mitigation for Application Load Balancers, CloudFront, and Route 53."
+      },
+      {
+        id: 48,
+        topic: "Exam Topic 2",
+        text: "A company wants to migrate its MySQL database from on premises to AWS. The company recently experienced a database outage that significantly impacted the business. To ensure this does not happen again, the company wants a reliable database solution on AWS that minimizes data loss and stores every transaction on at least two nodes.\n\nWhich solution meets these requirements?",
+        options: {
+          A: "Create an Amazon RDS DB instance with synchronous replication to three nodes in three Availability Zones.",
+          B: "Create an Amazon RDS MySQL DB instance with Multi-AZ functionality enabled to synchronously replicate the data.",
+          C: "Create an Amazon RDS MySQL DB instance and then create a read replica in a separate AWS Region that synchronously replicates the data.",
+          D: "Create an Amazon EC2 instance with a MySQL engine installed that triggers an AWS Lambda function to synchronously replicate the data to an Amazon RDS MySQL DB instance."
+        },
+        answer: ["B"],
+        explanation: "Standard Amazon RDS for MySQL with Multi-AZ enabled synchronously replicates every transaction to a standby node in another Availability Zone, ensuring data durability across two nodes with automatic failover."
+      },
+      {
+        id: 49,
+        topic: "Exam Topic 2",
+        text: "A company needs to save the results from a medical trial to an Amazon S3 repository. The repository must allow a few scientists to add new files and must restrict all other users to read-only access. No users can have the ability to modify or delete any files in the repository. The company must keep every file in the repository for a minimum of 1 year after its creation date.\n\nWhich solution will meet these requirements?",
+        options: {
+          A: "Use S3 Object Lock in governance mode with a legal hold of 1 year.",
+          B: "Use S3 Object Lock in compliance mode with a retention period of 365 days.",
+          C: "Use an IAM role to restrict all users from deleting or changing objects in the S3 bucket. Use an S3 bucket policy to only allow the IAM role.",
+          D: "Configure the S3 bucket to invoke an AWS Lambda function every time an object is added. Configure the function to track the hash of the saved object so that modified objects can be marked accordingly."
+        },
+        answer: ["B"],
+        explanation: "S3 Object Lock in Compliance mode enforces strict Write-Once-Read-Many (WORM) protection where no user—not even the AWS account root user—can overwrite or delete an object version until the 365-day retention period expires."
+      },
+      {
+        id: 50,
+        topic: "Exam Topic 2",
+        text: "A company is planning to move its data to an Amazon S3 bucket. The data must be encrypted when it is stored in the S3 bucket. Additionally, the encryption key must be automatically rotated every year.\n\nWhich solution will meet these requirements with the LEAST operational overhead?",
+        options: {
+          A: "Move the data to the S3 bucket. Use server-side encryption with Amazon S3 managed encryption keys (SSE-S3). Use the built-in key rotation behavior of SSE-S3 encryption keys.",
+          B: "Create an AWS Key Management Service (AWS KMS) customer managed key. Enable automatic key rotation. Set the S3 bucket's default encryption behavior to use the customer managed KMS key. Move the data to the S3 bucket.",
+          C: "Create an AWS Key Management Service (AWS KMS) customer managed key. Set the S3 bucket's default encryption behavior to use the customer managed KMS key. Move the data to the S3 bucket. Manually rotate the KMS key every year.",
+          D: "Encrypt the data with customer key material before moving the data to the S3 bucket. Create an AWS Key Management Service (AWS KMS) key without key material. Import the customer key material into the KMS key. Enable automatic key rotation."
+        },
+        answer: ["B"],
+        explanation: "AWS KMS customer managed keys support automated annual (365-day) key rotation with a single setting, requiring zero manual key rotation scripts. (KMS keys with imported key material do not support automatic rotation)."
+      },
+      {
+        id: 51,
+        topic: "Exam Topic 2",
+        text: "A company runs a web-based portal that provides users with global breaking news, local alerts, and weather updates. The portal delivers each user a personalized view by using a mixture of static and dynamic content. Content is served over HTTPS through an API server running on an Amazon EC2 instance behind an Application Load Balancer (ALB). The company wants the portal to provide this content to its users across the world as quickly as possible.\n\nHow should a solutions architect design the application to ensure the LEAST amount of latency for all users?",
+        options: {
+          A: "Deploy the application stack in a single AWS Region. Use Amazon CloudFront to serve all static and dynamic content by specifying the ALB as an origin.",
+          B: "Deploy the application stack in two AWS Regions. Use an Amazon Route 53 latency routing policy to serve all content from the ALB in the closest Region.",
+          C: "Deploy the application stack in a single AWS Region. Use Amazon CloudFront to serve the static content. Serve the dynamic content directly from the ALB.",
+          D: "Deploy the application stack in two AWS Regions. Use an Amazon Route 53 geolocation routing policy to serve all content from the ALB in the closest Region."
+        },
+        answer: ["A"],
+        explanation: "Amazon CloudFront accelerates both static and dynamic content globally by terminating TLS handshakes at edge locations close to end users and routing dynamic API requests back to the ALB over AWS's high-speed private backbone."
+      },
+      {
+        id: 52,
+        topic: "Exam Topic 2",
+        text: "A company wants to build a scalable key management infrastructure to support developers who need to encrypt data in their applications.\n\nWhat should a solutions architect do to reduce the operational burden?",
+        options: {
+          A: "Use multifactor authentication (MFA) to protect the encryption keys.",
+          B: "Use AWS Key Management Service (AWS KMS) to protect the encryption keys.",
+          C: "Use AWS Certificate Manager (ACM) to create, store, and assign the encryption keys.",
+          D: "Use an IAM policy to limit the scope of users who have access permissions to protect the encryption keys."
+        },
+        answer: ["B"],
+        explanation: "AWS KMS is a fully managed, highly available key management service that lets developers easily integrate cryptographic encryption/decryption into applications via AWS SDKs without managing HSMs or key servers."
+      },
+      {
+        id: 53,
+        topic: "Exam Topic 2",
+        text: "A company runs its two-tier ecommerce website on AWS. The web tier consists of a load balancer that sends traffic to Amazon EC2 instances. The database tier uses an Amazon RDS DB instance. The EC2 instances and the RDS DB instance should not be exposed to the public internet. The EC2 instances require internet access to complete payment processing of orders through a third-party web service. The application must be highly available.\n\nWhich combination of configuration options will meet these requirements? (Choose two.)",
+        options: {
+          A: "Use an Auto Scaling group to launch the EC2 instances in private subnets. Deploy an RDS Multi-AZ DB instance in private subnets.",
+          B: "Configure a VPC with two private subnets and two NAT gateways across two Availability Zones. Deploy an Application Load Balancer in the private subnets.",
+          C: "Use an Auto Scaling group to launch the EC2 instances in public subnets across two Availability Zones. Deploy an RDS Multi-AZ DB instance in private subnets.",
+          D: "Configure a VPC with one public subnet, one private subnet, and two NAT gateways across two Availability Zones. Deploy an Application Load Balancer in the public subnet.",
+          E: "Configure a VPC with two public subnets, two private subnets, and two NAT gateways across two Availability Zones. Deploy an Application Load Balancer in the public subnets."
+        },
+        answer: ["A", "E"],
+        multi: true,
+        explanation: "Placing the EC2 Auto Scaling group and RDS Multi-AZ database in private subnets across two AZs prevents direct inbound internet access (A). Placing an internet-facing ALB and two NAT gateways in two public subnets across two AZs enables inbound web traffic and outbound payment API calls with Multi-AZ resilience (E)."
+      },
+      {
+        id: 54,
+        topic: "Exam Topic 2",
+        text: "A company has two applications: a sender application that sends messages with payloads to be processed and a processing application intended to receive the messages with payloads. The company wants to implement an AWS service to handle messages between the two applications. The sender application can send about 1,000 messages each hour. The messages may take up to 2 days to be processed. If the messages fail to process, they must be retained so that they do not impact the processing of any remaining messages.\n\nWhich solution meets these requirements and is the MOST operationally efficient?",
+        options: {
+          A: "Set up an Amazon EC2 instance running a Redis database. Configure both applications to use the instance. Store, process, and delete the messages, respectively.",
+          B: "Use an Amazon Kinesis data stream to receive the messages from the sender application. Integrate the processing application with the Kinesis Client Library (KCL).",
+          C: "Integrate the sender and processor applications with an Amazon Simple Queue Service (Amazon SQS) queue. Configure a dead-letter queue to collect the messages that failed to process.",
+          D: "Subscribe the processing application to an Amazon Simple Notification Service (Amazon SNS) topic to receive notifications to process. Integrate the sender application to write to the SNS topic."
+        },
+        answer: ["C"],
+        explanation: "Amazon SQS retains messages for up to 14 days (easily supporting 2-day processing windows), and attaching a Dead-Letter Queue (DLQ) isolates poison/failed messages so they never block remaining queue items."
+      },
+      {
+        id: 55,
+        topic: "Exam Topic 2",
+        text: "A company has a legacy data processing application that runs on Amazon EC2 instances. Data is processed sequentially, but the order of results does not matter. The application uses a monolithic architecture. The only way that the company can scale the application to meet increased demand is to increase the size of the instances.\n\nThe company's developers have decided to rewrite the application to use a microservices architecture on Amazon Elastic Container Service (Amazon ECS).\n\nWhat should a solutions architect recommend for communication between the microservices?",
+        options: {
+          A: "Create an Amazon Simple Queue Service (Amazon SQS) queue. Add code to the data producers, and send data to the queue. Add code to the data consumers to process data from the queue.",
+          B: "Create an Amazon Simple Notification Service (Amazon SNS) topic. Add code to the data producers, and publish notifications to the topic. Add code to the data consumers to subscribe to the topic.",
+          C: "Create an AWS Lambda function to pass messages. Add code to the data producers to call the Lambda function with a data object. Add code to the data consumers to receive a data object that is passed from the Lambda function.",
+          D: "Create an Amazon DynamoDB table. Enable DynamoDB Streams. Add code to the data producers to insert data into the table. Add code to the data consumers to use the DynamoDB Streams API to detect new table entries and retrieve the data."
+        },
+        answer: ["A"],
+        explanation: "Since message ordering is not required, an Amazon SQS standard queue provides durable, asynchronous, loosely coupled point-to-point communication between producer and consumer ECS microservices."
+      },
+      {
+        id: 56,
+        topic: "Exam Topic 2",
+        text: "A company is building a containerized application on premises and decides to move the application to AWS. The application will have thousands of users soon after it is deployed. The company is unsure how to manage the deployment of containers at scale. The company needs to deploy the containerized application in a highly available architecture that minimizes operational overhead.\n\nWhich solution will meet these requirements?",
+        options: {
+          A: "Store container images in an Amazon Elastic Container Registry (Amazon ECR) repository. Use an Amazon Elastic Container Service (Amazon ECS) cluster with the AWS Fargate launch type to run the containers. Use target tracking to scale automatically based on demand.",
+          B: "Store container images in an Amazon Elastic Container Registry (Amazon ECR) repository. Use an Amazon Elastic Container Service (Amazon ECS) cluster with the Amazon EC2 launch type to run the containers. Use target tracking to scale automatically based on demand.",
+          C: "Store container images in a repository that runs on an Amazon EC2 instance. Run the containers on EC2 instances that are spread across multiple Availability Zones. Monitor the average CPU utilization in Amazon CloudWatch. Launch new EC2 instances as needed.",
+          D: "Create an Amazon EC2 Amazon Machine Image (AMI) that contains the container image. Launch EC2 instances in an Auto Scaling group across multiple Availability Zones. Use an Amazon CloudWatch alarm to scale out EC2 instances when the average CPU utilization threshold is breached."
+        },
+        answer: ["A"],
+        explanation: "Amazon ECR + Amazon ECS on AWS Fargate with target tracking Auto Scaling delivers serverless container orchestration across multiple AZs with zero EC2 server management."
+      },
+      {
+        id: 57,
+        topic: "Exam Topic 2",
+        text: "A company is running a multi-tier web application on premises. The web application is containerized and runs on a number of Linux hosts connected to a PostgreSQL database that contains user records. The operational overhead of maintaining the infrastructure and capacity planning is limiting the company's growth. A solutions architect must improve the application's infrastructure.\n\nWhich combination of actions should the solutions architect take to accomplish this? (Choose two.)",
+        options: {
+          A: "Migrate the PostgreSQL database to Amazon Aurora.",
+          B: "Migrate the web application to be hosted on Amazon EC2 instances.",
+          C: "Set up an Amazon CloudFront distribution for the web application content.",
+          D: "Set up Amazon ElastiCache between the web application and the PostgreSQL database.",
+          E: "Migrate the web application to be hosted on AWS Fargate with Amazon Elastic Container Service (Amazon ECS)."
+        },
+        answer: ["A", "E"],
+        multi: true,
+        explanation: "Migrating PostgreSQL to Amazon Aurora eliminates database server patching and storage capacity planning via auto-scaling storage (A), while moving the containerized web tier to Amazon ECS on AWS Fargate removes container host management (E)."
+      },
+      {
+        id: 58,
+        topic: "Exam Topic 2",
+        text: "An ecommerce company hosts its analytics application in the AWS Cloud. The application generates about 300 MB of data each month. The data is stored in JSON format. The company is evaluating a disaster recovery solution to back up the data. The data must be accessible in milliseconds if it is needed, and the data must be kept for 30 days.\n\nWhich solution meets these requirements MOST cost-effectively?",
+        options: {
+          A: "Amazon OpenSearch Service (Amazon Elasticsearch Service)",
+          B: "Amazon S3 Glacier",
+          C: "Amazon S3 Standard",
+          D: "Amazon RDS for PostgreSQL"
+        },
+        answer: ["C"],
+        explanation: "300 MB in Amazon S3 Standard costs less than $0.01/month, provides immediate millisecond retrieval, and avoids the minimum duration/retrieval charges or dedicated instance costs of Glacier, OpenSearch, or RDS."
+      },
+      {
+        id: 59,
+        topic: "Exam Topic 2",
+        text: "A company is planning to build a high performance computing (HPC) workload as a service solution that is hosted on AWS. A group of 16 Amazon EC2 Linux instances requires the lowest possible latency for node-to-node communication. The instances also need a shared block device volume for high-performing storage.\n\nWhich solution will meet these requirements?",
+        options: {
+          A: "Use a cluster placement group. Attach a single Provisioned IOPS SSD Amazon Elastic Block Store (Amazon EBS) volume to all the instances by using Amazon EBS Multi-Attach.",
+          B: "Use a cluster placement group. Create shared file systems across the instances by using Amazon Elastic File System (Amazon EFS).",
+          C: "Use a partition placement group. Create shared file systems across the instances by using Amazon Elastic File System (Amazon EFS).",
+          D: "Use a spread placement group. Attach a single Provisioned IOPS SSD Amazon Elastic Block Store (Amazon EBS) volume to all the instances by using Amazon EBS Multi-Attach."
+        },
+        answer: ["A"],
+        explanation: "A cluster placement group places EC2 instances close together within a single Availability Zone for ultra-low network latency, while Amazon EBS Multi-Attach on Provisioned IOPS SSD (io1/io2) allows up to 16 Linux instances in the same AZ to share a single high-performance block volume."
+      },
+      {
+        id: 60,
+        topic: "Exam Topic 2",
+        text: "A media company is evaluating the possibility of moving its systems to the AWS Cloud. The company needs at least 10 TB of storage with the maximum possible I/O performance for video processing, 300 TB of very durable storage for storing media content, and 900 TB of storage to meet requirements for archival media that is not in use anymore.\n\nWhich set of services should a solutions architect recommend to meet these requirements?",
+        options: {
+          A: "Amazon EBS for maximum performance, Amazon S3 for durable data storage, and Amazon S3 Glacier for archival storage.",
+          B: "Amazon EBS for maximum performance, Amazon EFS for durable data storage, and Amazon S3 Glacier for archival storage.",
+          C: "Amazon EC2 instance store for maximum performance, Amazon EFS for durable data storage, and Amazon S3 for archival storage.",
+          D: "Amazon EC2 instance store for maximum performance, Amazon S3 for durable data storage, and Amazon S3 Glacier for archival storage."
+        },
+        answer: ["D"],
+        explanation: "Amazon EC2 instance store (physically attached NVMe SSDs) delivers the highest possible IOPS and lowest latency for temporary video rendering scratch space, Amazon S3 provides 11 nines of durability for active media, and Amazon S3 Glacier provides lowest-cost archival storage."
+      },
+      {
+        id: 61,
+        topic: "Exam Topic 2",
+        text: "A company's application is having performance issues. The application is stateful and needs to complete in-memory tasks on Amazon EC2 instances. The company used AWS CloudFormation to deploy infrastructure and used the M5 EC2 instance family. As traffic increased, the application performance degraded. Users are reporting delays when the users attempt to access the application.\n\nWhich solution will resolve these issues in the MOST operationally efficient way?",
+        options: {
+          A: "Replace the EC2 instances with T3 EC2 instances that run in an Auto Scaling group. Make the changes by using the AWS Management Console.",
+          B: "Modify the CloudFormation templates to run the EC2 instances in an Auto Scaling group. Increase the desired capacity and the maximum capacity of the Auto Scaling group manually when an increase is necessary.",
+          C: "Modify the CloudFormation templates. Replace the EC2 instances with R5 EC2 instances. Use Amazon CloudWatch built-in EC2 memory metrics to track the application performance for future capacity planning.",
+          D: "Modify the CloudFormation templates. Replace the EC2 instances with R5 EC2 instances. Deploy the Amazon CloudWatch agent on the EC2 instances to generate custom application latency metrics for future capacity planning."
+        },
+        answer: ["D"],
+        explanation: "Since the application is stateful and performs in-memory tasks, scaling vertically to memory-optimized R5 instances via CloudFormation solves the bottleneck. Furthermore, EC2 does not have built-in OS memory metrics—you must install the Amazon CloudWatch agent to capture memory and custom latency metrics."
+      },
+      {
+        id: 62,
+        topic: "Exam Topic 2",
+        text: "A company wants to migrate its existing on-premises monolithic application to AWS. The company wants to keep as much of the front-end code and the backend code as possible. However, the company wants to break the application into smaller applications. A different team will manage each application. The company needs a highly scalable solution that minimizes operational overhead.\n\nWhich solution will meet these requirements?",
+        options: {
+          A: "Host the application on AWS Lambda. Integrate the application with Amazon API Gateway.",
+          B: "Host the application with AWS Amplify. Connect the application to an Amazon API Gateway API that is integrated with AWS Lambda.",
+          C: "Host the application on Amazon EC2 instances. Set up an Application Load Balancer with EC2 instances in an Auto Scaling group as targets.",
+          D: "Host the application on Amazon Elastic Container Service (Amazon ECS). Set up an Application Load Balancer with Amazon ECS as the target."
+        },
+        answer: ["D"],
+        explanation: "Containerizing the decomposed microservices and deploying them on Amazon ECS behind an Application Load Balancer (using path-based/host-based routing) preserves existing front-end and backend code while allowing each team to scale independently with minimal operational overhead."
+      },
+      {
+        id: 63,
+        topic: "Exam Topic 2",
+        text: "An entertainment company is using Amazon DynamoDB to store media metadata. The application is read intensive and experiencing delays. The company does not have staff to handle additional operational overhead and needs to improve the performance efficiency of DynamoDB without reconfiguring the application.\n\nWhat should a solutions architect recommend to meet this requirement?",
+        options: {
+          A: "Use Amazon ElastiCache for Redis.",
+          B: "Use Amazon DynamoDB Accelerator (DAX).",
+          C: "Replicate data by using DynamoDB global tables.",
+          D: "Use Amazon ElastiCache for Memcached with Auto Discovery enabled."
+        },
+        answer: ["B"],
+        explanation: "Amazon DynamoDB Accelerator (DAX) is a fully managed, in-memory write-through cache for DynamoDB that is 100% API-compatible with existing DynamoDB SDK calls, reducing read latency from milliseconds to microseconds without application code rewrites."
+      },
+      {
+        id: 64,
+        topic: "Exam Topic 2",
+        text: "A company runs an Oracle database on premises. As part of the company's migration to AWS, the company wants to upgrade the database to the most recent available version. The company also wants to set up disaster recovery (DR) for the database. The company needs to minimize the operational overhead for normal operations and DR setup. The company also needs to maintain access to the database's underlying operating system.\n\nWhich solution will meet these requirements?",
+        options: {
+          A: "Migrate the Oracle database to an Amazon EC2 instance. Set up database replication to a different AWS Region.",
+          B: "Migrate the Oracle database to Amazon RDS for Oracle. Activate Cross-Region automated backups to replicate the snapshots to another AWS Region.",
+          C: "Migrate the Oracle database to Amazon RDS Custom for Oracle. Create a read replica for the database in another AWS Region.",
+          D: "Migrate the Oracle database to Amazon RDS for Oracle. Create a standby database in another Availability Zone."
+        },
+        answer: ["C"],
+        explanation: "Amazon RDS Custom for Oracle provides automated database management and cross-Region read replicas for disaster recovery while uniquely allowing administrators SSH/RDP access to the underlying host operating system (unlike standard Amazon RDS)."
+      },
+      {
+        id: 65,
+        topic: "Exam Topic 2",
+        text: "A company has a service that produces event data. The company wants to use AWS to process the event data as it is received. The data is written in a specific order that must be maintained throughout processing. The company wants to implement a solution that minimizes operational overhead.\n\nHow should a solutions architect accomplish this?",
+        options: {
+          A: "Create an Amazon Simple Queue Service (Amazon SQS) FIFO queue to hold messages. Set up an AWS Lambda function to process messages from the queue.",
+          B: "Create an Amazon Simple Notification Service (Amazon SNS) topic to deliver notifications containing payloads to process. Configure an AWS Lambda function as a subscriber.",
+          C: "Create an Amazon Simple Queue Service (Amazon SQS) standard queue to hold messages. Set up an AWS Lambda function to process messages from the queue independently.",
+          D: "Create an Amazon Simple Notification Service (Amazon SNS) topic to deliver notifications containing payloads to process. Configure an Amazon Simple Queue Service (Amazon SQS) queue as a subscriber."
+        },
+        answer: ["A"],
+        explanation: "Amazon SQS FIFO (First-In-First-Out) queues guarantee strict message ordering and exactly-once processing, and pairing them with an AWS Lambda event source mapping processes ordered batches automatically with minimal maintenance."
+      },
+      {
+        id: 66,
+        topic: "Exam Topic 2",
+        text: "A company produces batch data that comes from different databases. The company also produces live stream data from network sensors and application APIs. The company needs to consolidate all the data into one place for business analytics. The company needs to process the incoming data and then stage the data in different Amazon S3 buckets. Teams will later run one-time queries and import the data into a business intelligence tool to show key performance indicators (KPIs).\n\nWhich combination of steps will meet these requirements with the LEAST operational overhead? (Choose two.)",
+        options: {
+          A: "Use Amazon Athena for one-time queries. Use Amazon QuickSight to create dashboards for KPIs.",
+          B: "Use Amazon Kinesis Data Analytics for one-time queries. Use Amazon QuickSight to create dashboards for KPIs.",
+          C: "Create custom AWS Lambda functions to move the individual records from the databases to an Amazon Redshift cluster.",
+          D: "Use an AWS Glue extract, transform, and load (ETL) job to convert the data into JSON format. Load the data into multiple Amazon OpenSearch Service (Amazon Elasticsearch Service) clusters.",
+          E: "Use blueprints in AWS Lake Formation to identify the data that can be ingested into a data lake. Use AWS Glue to crawl the source, extract the data, and load the data into Amazon S3 in Apache Parquet format."
+        },
+        answer: ["A", "E"],
+        multi: true,
+        explanation: "AWS Lake Formation blueprints and AWS Glue ingest and convert batch/streaming sources into an Amazon S3 data lake in columnar Parquet format with minimal operational overhead (E), while Amazon Athena handles serverless ad-hoc SQL queries and Amazon QuickSight builds BI KPI dashboards (A)."
+      },
+      {
+        id: 67,
+        topic: "Exam Topic 3",
+        text: "A company is migrating a Linux-based web server group to AWS. The web servers must access files in a shared file store for some content. The company must not make any changes to the application.\n\nWhat should a solutions architect do to meet these requirements?",
+        options: {
+          A: "Create an Amazon S3 Standard bucket with access to the web servers.",
+          B: "Configure an Amazon CloudFront distribution with an Amazon S3 bucket as the origin.",
+          C: "Create an Amazon Elastic File System (Amazon EFS) file system. Mount the EFS file system on all web servers.",
+          D: "Configure a General Purpose SSD (gp3) Amazon Elastic Block Store (Amazon EBS) volume. Mount the EBS volume to all web servers."
+        },
+        answer: ["C"],
+        explanation: "Amazon EFS provides a shared NFS file system that can be mounted concurrently across multiple Linux web servers without changing application code to use S3 object APIs. (General Purpose gp3 EBS volumes do not support Multi-Attach)."
+      },
+      {
+        id: 68,
+        topic: "Exam Topic 3",
+        text: "An ecommerce company needs to run a scheduled daily job to aggregate and filter sales records for analytics. The company stores the sales records in an Amazon S3 bucket. Each object can be up to 10 GB in size. Based on the number of sales events, the job can take up to an hour to complete. The CPU and memory usage of the job are constant and are known in advance.\n\nA solutions architect needs to minimize the amount of operational effort that is needed for the job to run. Which solution meets these requirements?",
+        options: {
+          A: "Create an AWS Lambda function that has an Amazon EventBridge notification. Schedule the EventBridge event to run once a day.",
+          B: "Create an AWS Lambda function. Create an Amazon API Gateway HTTP API, and integrate the API with the function. Create an Amazon EventBridge scheduled event that calls the API and invokes the function.",
+          C: "Create an Amazon Elastic Container Service (Amazon ECS) cluster with an AWS Fargate launch type. Create an Amazon EventBridge scheduled event that launches an ECS task on the cluster to run the job.",
+          D: "Create an Amazon Elastic Container Service (Amazon ECS) cluster with an Amazon EC2 launch type and an Auto Scaling group with at least one EC2 instance. Create an Amazon EventBridge scheduled event that launches an ECS task on the cluster to run the job."
+        },
+        answer: ["C"],
+        explanation: "AWS Lambda has a maximum execution timeout of 15 minutes and cannot run a 1-hour job. Scheduling an Amazon ECS task on AWS Fargate via Amazon EventBridge runs the 1-hour batch task serverless and bills only while the task runs."
+      },
+      {
+        id: 69,
+        topic: "Exam Topic 3",
+        text: "A company uses a payment processing system that requires messages for a particular payment ID to be received in the same order that they were sent. Otherwise, the payments might be processed incorrectly.\n\nWhich actions should a solutions architect take to meet this requirement? (Select TWO.)",
+        options: {
+          A: "Write the messages to an Amazon DynamoDB table with the payment ID as the partition key.",
+          B: "Write the messages to an Amazon Kinesis data stream with the payment ID as the partition key.",
+          C: "Write the messages to an Amazon ElastiCache for Memcached cluster with the payment ID as the key.",
+          D: "Write the messages to an Amazon Simple Queue Service (Amazon SQS) queue. Set the message attribute to use the payment ID.",
+          E: "Write the messages to an Amazon Simple Queue Service (Amazon SQS) FIFO queue. Set the message group to use the payment ID."
+        },
+        answer: ["B", "E"],
+        multi: true,
+        explanation: "Amazon Kinesis Data Streams preserves strict record ordering per shard when using payment ID as the partition key (B), and Amazon SQS FIFO queues guarantee strict FIFO ordering per message group when using payment ID as the MessageGroupId (E)."
+      },
+      {
+        id: 70,
+        topic: "Exam Topic 3",
+        text: "A company is planning to migrate a commercial off-the-shelf application from its on-premises data center to AWS. The software has a software licensing model using sockets and cores with predictable capacity and uptime requirements. The company wants to use its existing licenses, which were purchased earlier this year.\n\nWhich Amazon EC2 pricing option is the MOST cost-effective?",
+        options: {
+          A: "Dedicated Reserved Hosts",
+          B: "Dedicated On-Demand Hosts",
+          C: "Dedicated Reserved Instances",
+          D: "Dedicated On-Demand Instances"
+        },
+        answer: ["A"],
+        explanation: "EC2 Dedicated Hosts expose physical socket and core counts so you can bring your own server-bound licenses (BYOL). Purchasing them as Reserved Hosts yields the lowest cost for predictable capacity and uptime."
+      },
+      {
+        id: 71,
+        topic: "Exam Topic 3",
+        text: "A company needs to transfer 600 TB of data from its on-premises network-attached storage (NAS) system to the AWS Cloud. The data transfer must be complete within 2 weeks. The data is sensitive and must be encrypted in transit. The company's internet connection can support an upload speed of 100 Mbps.\n\nWhich solution meets these requirements MOST cost-effectively?",
+        options: {
+          A: "Use Amazon S3 multi-part upload functionality to transfer the files over HTTPS.",
+          B: "Create a VPN connection between the on-premises NAS system and the nearest AWS Region. Transfer the data over the VPN connection.",
+          C: "Use the AWS Snow Family console to order several AWS Snowball Edge Storage Optimized devices. Use the devices to transfer the data to Amazon S3.",
+          D: "Set up a 10 Gbps AWS Direct Connect connection between the company location and the nearest AWS Region. Transfer the data over a VPN connection into the Region to store the data in Amazon S3."
+        },
+        answer: ["C"],
+        explanation: "At 100 Mbps, transferring 600 TB over the internet takes over 1.5 years, and provisioning a new 10 Gbps Direct Connect circuit typically takes weeks to months. Ordering multiple AWS Snowball Edge Storage Optimized devices (80 TB usable each) transfers the encrypted data offline within 2 weeks most cost-effectively."
+      },
+      {
+        id: 72,
+        topic: "Exam Topic 3",
+        text: "A company manages its own Amazon EC2 instances that run MySQL databases. The company is manually managing replication and scaling as demand increases or decreases. The company needs a new solution that simplifies the process of adding or removing compute capacity to or from its database tier as needed. The solution also must offer improved performance, scaling, and durability with minimal effort from operations.\n\nWhich solution meets these requirements?",
+        options: {
+          A: "Migrate the databases to Amazon Aurora Serverless for Aurora MySQL.",
+          B: "Migrate the databases to Amazon Aurora Serverless for Aurora PostgreSQL.",
+          C: "Combine the databases into one larger MySQL database. Run the larger database on larger EC2 instances.",
+          D: "Create an EC2 Auto Scaling group for the database tier. Migrate the existing databases to the new environment."
+        },
+        answer: ["A"],
+        explanation: "Amazon Aurora Serverless for Aurora MySQL is drop-in compatible with MySQL and automatically scales database compute capacity up and down based on demand with high durability and minimal operational management."
+      },
+      {
+        id: 73,
+        topic: "Exam Topic 3",
+        text: "An ecommerce company has noticed performance degradation of its Amazon RDS-based web application. The performance degradation is attributed to an increase in the number of read-only SQL queries triggered by business analysts. A solutions architect needs to solve the problem with minimal changes to the existing web application.\n\nWhat should the solutions architect recommend?",
+        options: {
+          A: "Export the data to Amazon DynamoDB and have the business analysts run their queries.",
+          B: "Load the data into Amazon ElastiCache and have the business analysts run their queries.",
+          C: "Create a read replica of the primary database and have the business analysts run their queries.",
+          D: "Copy the data into an Amazon Redshift cluster and have the business analysts run their queries."
+        },
+        answer: ["C"],
+        explanation: "Creating an Amazon RDS Read Replica isolates and offloads analytical read-only SQL queries away from the primary transactional database without changing the web application or building ETL jobs."
+      },
+      {
+        id: 74,
+        topic: "Exam Topic 3",
+        text: "An image-hosting company stores its objects in Amazon S3 buckets. The company wants to avoid accidental exposure of the objects in the S3 buckets to the public. All S3 objects in the entire AWS account need to remain private.\n\nWhich solution will meet these requirements?",
+        options: {
+          A: "Use Amazon GuardDuty to monitor S3 bucket policies. Create an automatic remediation action rule that uses an AWS Lambda function to remediate any change that makes the objects public.",
+          B: "Use AWS Trusted Advisor to find publicly accessible S3 buckets. Configure email notifications in Trusted Advisor when a change is detected. Manually change the S3 bucket policy if it allows public access.",
+          C: "Use AWS Resource Access Manager to find publicly accessible S3 buckets. Use Amazon Simple Notification Service (Amazon SNS) to invoke an AWS Lambda function when a change is detected. Deploy a Lambda function that programmatically remediates the change.",
+          D: "Use the S3 Block Public Access feature on the account level. Use AWS Organizations to create a service control policy (SCP) that prevents IAM users from changing the setting. Apply the SCP to the account."
+        },
+        answer: ["D"],
+        explanation: "Enabling S3 Block Public Access at the account level proactively blocks public ACLs and bucket policies across all existing and new buckets, and an AWS Organizations SCP prevents any IAM user or admin in the account from disabling it."
+      },
+      {
+        id: 75,
+        topic: "Exam Topic 3",
+        text: "A company has a Microsoft .NET application that runs on an on-premises Windows Server. The application stores data by using an Oracle Database Standard Edition server. The company is planning a migration to AWS and wants to minimize development changes while moving the application. The AWS application environment should be highly available.\n\nWhich combination of actions should the company take to meet these requirements? (Select TWO.)",
+        options: {
+          A: "Refactor the application as serverless with AWS Lambda functions running .NET Core.",
+          B: "Rehost the application in AWS Elastic Beanstalk with the .NET platform in a Multi-AZ deployment.",
+          C: "Replatform the application to run on Amazon EC2 with the Amazon Linux Amazon Machine Image (AMI).",
+          D: "Use AWS Database Migration Service (AWS DMS) to migrate from the Oracle database to Amazon DynamoDB in a Multi-AZ deployment.",
+          E: "Use AWS Database Migration Service (AWS DMS) to migrate from the Oracle database to Oracle on Amazon RDS in a Multi-AZ deployment."
+        },
+        answer: ["B", "E"],
+        multi: true,
+        explanation: "Rehosting the .NET application on AWS Elastic Beanstalk (.NET Windows platform) in a Multi-AZ configuration (B) and migrating Oracle to Amazon RDS for Oracle Multi-AZ using AWS DMS (E) minimizes code and database schema changes while ensuring high availability."
+      },
+      {
+        id: 76,
+        topic: "Exam Topic 3",
+        text: "A company wants to migrate its 1 PB on-premises image repository to AWS. The images will be used by a serverless web application. Images stored in the repository are rarely accessed, but they must be immediately available. Additionally, the images must be encrypted at rest and protected from accidental deletion.\n\nWhich solution meets these requirements?",
+        options: {
+          A: "Implement client-side encryption and store the images in an Amazon S3 Glacier vault. Set a vault lock to prevent accidental deletion.",
+          B: "Store the images in an Amazon S3 bucket in the S3 Standard-Infrequent Access (S3 Standard-IA) storage class. Enable versioning, default encryption, and MFA Delete on the S3 bucket.",
+          C: "Store the images in an Amazon FSx for Windows File Server file share. Configure the Amazon FSx file share to use an AWS Key Management Service (AWS KMS) customer master key (CMK) to encrypt the images in the file share. Use NTFS permission sets on the images to prevent accidental deletion.",
+          D: "Store the images in an Amazon Elastic File System (Amazon EFS) file share in the Infrequent Access storage class. Configure the EFS file share to use an AWS Key Management Service (AWS KMS) customer master key (CMK) to encrypt the images in the file share. Use NFS permission sets on the images to prevent accidental deletion."
+        },
+        answer: ["B"],
+        explanation: "S3 Standard-IA provides low-cost storage for infrequently accessed data with immediate millisecond retrieval, native serverless integration, default encryption at rest, and protection against accidental deletion via S3 Versioning and MFA Delete."
+      },
+      {
+        id: 77,
+        topic: "Exam Topic 3",
+        text: "A company is implementing new data retention policies for all databases that run on Amazon RDS DB instances. The company must retain daily backups for a minimum period of 2 years. The backups must be consistent and restorable.\n\nWhich solution should a solutions architect recommend to meet these requirements?",
+        options: {
+          A: "Create a backup vault in AWS Backup to retain RDS backups. Create a new backup plan with a daily schedule and an expiration period of 2 years after creation. Assign the RDS DB instances to the backup plan.",
+          B: "Configure a backup window for the RDS DB instances for daily snapshots. Assign a snapshot retention policy of 2 years to each RDS DB instance. Use Amazon Data Lifecycle Manager (Amazon DLM) to schedule snapshot deletions.",
+          C: "Configure database transaction logs to be automatically backed up to Amazon CloudWatch Logs with an expiration period of 2 years.",
+          D: "Configure an AWS Database Migration Service (AWS DMS) replication task. Deploy a replication instance, and configure a change data capture (CDC) task to stream database changes to Amazon S3 as the target. Configure S3 Lifecycle policies to delete the snapshots after 2 years."
+        },
+        answer: ["A"],
+        explanation: "Native RDS automated backups are limited to a 35-day retention period, and DLM manages EBS/EC2 snapshots rather than RDS snapshots. AWS Backup provides centralized daily backup schedules and 2-year retention vaults for RDS."
+      },
+      {
+        id: 78,
+        topic: "Exam Topic 3",
+        text: "A company hosts a multi-tier web application that uses an Amazon Aurora MySQL DB cluster for storage. The application tier is hosted on Amazon EC2 instances. The company's IT security guidelines mandate that the database credentials be encrypted and rotated every 14 days.\n\nWhat should a solutions architect do to meet this requirement with the LEAST operational effort?",
+        options: {
+          A: "Create a new AWS Key Management Service (AWS KMS) encryption key. Use AWS Secrets Manager to create a new secret that uses the KMS key with the appropriate credentials. Associate the secret with the Aurora DB cluster. Configure a custom rotation period of 14 days.",
+          B: "Create two parameters in AWS Systems Manager Parameter Store: one for the user name as a string parameter and one that uses the SecureString type for the password. Select AWS Key Management Service (AWS KMS) encryption for the password parameter, and load these parameters in the application tier. Implement an AWS Lambda function that rotates the password every 14 days.",
+          C: "Store a file that contains the credentials in an AWS Key Management Service (AWS KMS) encrypted Amazon Elastic File System (Amazon EFS) file system. Mount the EFS file system in all EC2 instances of the application tier. Restrict the access to the file on the file system so that the application can read the file and that only super users can modify the file. Implement an AWS Lambda function that rotates the key in Aurora every 14 days and writes new credentials into the file.",
+          D: "Store a file that contains the credentials in an AWS Key Management Service (AWS KMS) encrypted Amazon S3 bucket that the application uses to load the credentials. Download the file to the application regularly to ensure that the correct credentials are used. Implement an AWS Lambda function that rotates the Aurora credentials every 14 days and uploads these credentials to the file in the S3 bucket."
+        },
+        answer: ["A"],
+        explanation: "AWS Secrets Manager encrypts credentials using AWS KMS and natively rotates Amazon Aurora credentials on a custom schedule (such as 14 days) without requiring you to write or maintain custom rotation Lambda functions."
+      },
+      {
+        id: 79,
+        topic: "Exam Topic 3",
+        text: "As part of budget planning, management wants a report of AWS billed items listed by user. The data will be used to create department budgets. A solutions architect needs to determine the most efficient way to obtain this report information.\n\nWhich solution meets these requirements?",
+        options: {
+          A: "Run a query with Amazon Athena to generate the report.",
+          B: "Create a report in Cost Explorer and download the report.",
+          C: "Access the bill details from the billing dashboard and download the bill.",
+          D: "Modify a cost budget in AWS Budgets to alert with Amazon Simple Email Service (Amazon SES)."
+        },
+        answer: ["B"],
+        explanation: "AWS Cost Explorer lets you filter, group (by user/tag/account), and download itemized cost reports directly from the billing console with zero setup."
+      },
+      {
+        id: 80,
+        topic: "Exam Topic 3",
+        text: "A company has an AWS Lambda function that needs read access to an Amazon S3 bucket that is located in the same AWS account. Which solution will meet these requirements in the MOST secure manner?",
+        options: {
+          A: "Apply an S3 bucket policy that grants read access to the S3 bucket.",
+          B: "Apply an IAM role to the Lambda function. Apply an IAM policy to the role to grant read access to the S3 bucket.",
+          C: "Embed an access key and a secret key in the Lambda function's code to grant the required IAM permissions for read access to the S3 bucket.",
+          D: "Apply an IAM role to the Lambda function. Apply an IAM policy to the role to grant read access to all S3 buckets in the account."
+        },
+        answer: ["B"],
+        explanation: "Assigning an IAM execution role to the Lambda function with a least-privilege IAM policy scoped specifically to the required S3 bucket avoids hardcoded credentials and follows least privilege."
+      },
+      {
+        id: 81,
+        topic: "Exam Topic 3",
+        text: "A company uses a legacy application to produce data in CSV format. The legacy application stores the output data in Amazon S3. The company is deploying a new commercial off-the-shelf (COTS) application that can perform complex SQL queries to analyze data that is stored in Amazon Redshift and Amazon S3 only. However, the COTS application cannot process the .csv files that the legacy application produces. The company cannot update the legacy application to produce data in another format. The company needs to implement a solution so that the COTS application can use the data that the legacy application produces.\n\nWhich solution will meet these requirements with the LEAST operational overhead?",
+        options: {
+          A: "Create an AWS Glue extract, transform, and load (ETL) job that runs on a schedule. Configure the ETL job to process the .csv files and store the processed data in Amazon Redshift.",
+          B: "Develop a Python script that runs on Amazon EC2 instances to convert the .csv files to .sql files. Invoke the Python script on a cron schedule to store the output files in Amazon S3.",
+          C: "Create an AWS Lambda function and an Amazon DynamoDB table. Use an S3 event to invoke the Lambda function. Configure the Lambda function to perform an extract, transform, and load (ETL) job to process the .csv files and store the processed data in the DynamoDB table.",
+          D: "Use Amazon EventBridge (Amazon CloudWatch Events) to launch an Amazon EMR cluster on a weekly schedule. Configure the EMR cluster to perform an extract, transform, and load (ETL) job to process the .csv files and store the processed data in an Amazon Redshift table."
+        },
+        answer: ["A"],
+        explanation: "The COTS application can only query Amazon Redshift and Amazon S3 (not DynamoDB). A serverless AWS Glue ETL job reads the CSV files from S3, transforms them, and loads them into Amazon Redshift with far less operational effort than managing EC2 instances or EMR clusters."
+      },
+      {
+        id: 82,
+        topic: "Exam Topic 3",
+        text: "A company has an Amazon S3 data lake that is governed by AWS Lake Formation. The company wants to create a visualization in Amazon QuickSight by joining the data in the data lake with operational data that is stored in an Amazon Aurora MySQL database. The company wants to enforce column-level authorization so that the company's marketing team can access only a subset of columns in the database.\n\nWhich solution will meet these requirements with the LEAST operational overhead?",
+        options: {
+          A: "Use Amazon EMR to ingest the data directly from the database to the QuickSight SPICE engine. Include only the required columns.",
+          B: "Use AWS Glue Studio to ingest the data from the database to the S3 data lake. Attach an IAM policy to the QuickSight users to enforce column-level access control. Use Amazon S3 as the data source in QuickSight.",
+          C: "Use AWS Glue Elastic Views to create a materialized view for the database in Amazon S3. Create an S3 bucket policy to enforce column-level access control for the QuickSight users. Use Amazon S3 as the data source in QuickSight.",
+          D: "Use a Lake Formation blueprint to ingest the data from the database to the S3 data lake. Use Lake Formation to enforce column-level access control for the QuickSight users. Use Amazon Athena as the data source in QuickSight."
+        },
+        answer: ["D"],
+        explanation: "AWS Lake Formation blueprints ingest database tables into S3 with minimal effort, and Lake Formation natively enforces fine-grained column-level permissions that carry through seamlessly when querying via Amazon Athena in QuickSight."
+      },
+      {
+        id: 83,
+        topic: "Exam Topic 3",
+        text: "A company recently deployed a new auditing system to centralize information about operating system versions, patching, and installed software for Amazon EC2 instances. A solutions architect must ensure all instances provisioned through EC2 Auto Scaling groups successfully send reports to the auditing system as soon as they are launched and terminated.\n\nWhich solution achieves these goals MOST efficiently?",
+        options: {
+          A: "Use a scheduled AWS Lambda function and run a script remotely on all EC2 instances to send data to the audit system.",
+          B: "Use EC2 Auto Scaling lifecycle hooks to run a custom script to send data to the audit system when instances are launched and terminated.",
+          C: "Use an EC2 Auto Scaling launch configuration to run a custom script through user data to send data to the audit system when instances are launched and terminated.",
+          D: "Run a custom script on the instance operating system to send data to the audit system. Configure the script to be invoked by the EC2 Auto Scaling group when the instance starts and is terminated."
+        },
+        answer: ["B"],
+        explanation: "EC2 Auto Scaling lifecycle hooks pause instances during both launch and termination transitions so automated scripts (via EventBridge/SSM) can reliably report inventory data before the instance enters service or is terminated."
+      },
+      {
+        id: 84,
+        topic: "Exam Topic 3",
+        text: "A company runs a public three-tier web application in a VPC. The application runs on Amazon EC2 instances across multiple Availability Zones. The EC2 instances that run in private subnets need to communicate with a license server over the internet. The company needs a managed solution that minimizes operational maintenance.\n\nWhich solution meets these requirements?",
+        options: {
+          A: "Provision a NAT instance in a public subnet. Modify each private subnet's route table with a default route that points to the NAT instance.",
+          B: "Provision a NAT instance in a private subnet. Modify each private subnet's route table with a default route that points to the NAT instance.",
+          C: "Provision a NAT gateway in a public subnet. Modify each private subnet's route table with a default route that points to the NAT gateway.",
+          D: "Provision a NAT gateway in a private subnet. Modify each private subnet's route table with a default route that points to the NAT gateway."
+        },
+        answer: ["C"],
+        explanation: "An AWS NAT Gateway is a fully managed service (eliminating OS maintenance required by NAT instances) and must reside in a public subnet with a route to an Internet Gateway so private subnet instances can reach external endpoints."
+      },
+      {
+        id: 85,
+        topic: "Exam Topic 3",
+        text: "A company has a three-tier application for image sharing. The application uses an Amazon EC2 instance for the front-end layer, another EC2 instance for the application layer, and a third EC2 instance for a MySQL database. A solutions architect must design a scalable and highly available solution that requires the least amount of change to the application.\n\nWhich solution meets these requirements?",
+        options: {
+          A: "Use Amazon S3 to host the front-end layer. Use AWS Lambda functions for the application layer. Move the database to an Amazon DynamoDB table. Use Amazon S3 to store and serve users' images.",
+          B: "Use load-balanced Multi-AZ AWS Elastic Beanstalk environments for the front-end layer and the application layer. Move the database to an Amazon RDS DB instance with multiple read replicas to serve users' images.",
+          C: "Use Amazon S3 to host the front-end layer. Use a fleet of EC2 instances in an Auto Scaling group for the application layer. Move the database to a memory-optimized instance type to store and serve users' images.",
+          D: "Use load-balanced Multi-AZ AWS Elastic Beanstalk environments for the front-end layer and the application layer. Move the database to an Amazon RDS Multi-AZ DB instance. Use Amazon S3 to store and serve users' images."
+        },
+        answer: ["D"],
+        explanation: "Deploying the front-end and application layers in Multi-AZ AWS Elastic Beanstalk provides managed load balancing and auto scaling with minimal code changes, Amazon RDS Multi-AZ provides database high availability, and Amazon S3 stores/serves images scalably."
+      },
+      {
+        id: 86,
+        topic: "Exam Topic 3",
+        text: "A company is using a centralized AWS account to store log data in various Amazon S3 buckets. A solutions architect needs to ensure that the data is encrypted at rest before the data is uploaded to the S3 buckets. The data also must be encrypted in transit.\n\nWhich solution meets these requirements?",
+        options: {
+          A: "Use client-side encryption to encrypt the data that is being uploaded to the S3 buckets.",
+          B: "Use server-side encryption to encrypt the data that is being uploaded to the S3 buckets.",
+          C: "Create bucket policies that require the use of server-side encryption with S3 managed encryption keys (SSE-S3) for S3 uploads.",
+          D: "Enable the security option to encrypt the S3 buckets through the use of a default AWS Key Management Service (AWS KMS) key."
+        },
+        answer: ["A"],
+        explanation: "To ensure data is already encrypted before it ever leaves the client and is uploaded to Amazon S3, you must use client-side encryption (e.g., AWS S3 Encryption Client or AWS Encryption SDK) over HTTPS/TLS."
+      },
+      {
+        id: 87,
+        topic: "Exam Topic 3",
+        text: "A solutions architect has created two IAM policies: Policy1 and Policy2. Both policies are attached to an IAM group.\n\nA cloud engineer is added as an IAM user to the IAM group. Which action will the cloud engineer be able to perform?",
+        code: `// Policy 1
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "iam:Get*", "iam:List*", "kms:List*",
+        "ec2:*", "ds:*", "logs:Get*", "logs:Describe*"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
+
+// Policy 2
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Deny",
+      "Action": "ds:Delete*",
+      "Resource": "*"
+    }
+  ]
+}`,
+        options: {
+          A: "Deleting IAM users",
+          B: "Deleting directories",
+          C: "Deleting Amazon EC2 instances",
+          D: "Deleting logs from Amazon CloudWatch Logs"
+        },
+        answer: ["C"],
+        explanation: "Policy 1 grants ec2:* (which includes ec2:TerminateInstances), and Policy 2 does not deny EC2 actions. Deleting directories (ds:Delete*) is explicitly denied by Policy 2, while deleting IAM users and CloudWatch logs are implicitly denied because only Get/List/Describe actions are allowed."
+      },
+      {
+        id: 88,
+        topic: "Exam Topic 3",
+        text: "A company is running a critical business application on Amazon EC2 instances behind an Application Load Balancer. The EC2 instances run in an Auto Scaling group and access an Amazon RDS DB instance.\n\nThe design did not pass an operational review because the EC2 instances and the DB instance are all located in a single Availability Zone. A solutions architect must update the design to use a second Availability Zone.\n\nWhich solution will make the application highly available?",
+        options: {
+          A: "Provision a subnet in each Availability Zone. Configure the Auto Scaling group to distribute the EC2 instances across both Availability Zones. Configure the DB instance with connections to each network.",
+          B: "Provision two subnets that extend across both Availability Zones. Configure the Auto Scaling group to distribute the EC2 instances across both Availability Zones. Configure the DB instance with connections to each network.",
+          C: "Provision a subnet in each Availability Zone. Configure the Auto Scaling group to distribute the EC2 instances across both Availability Zones. Configure the DB instance for Multi-AZ deployment.",
+          D: "Provision a subnet that extends across both Availability Zones. Configure the Auto Scaling group to distribute the EC2 instances across both Availability Zones. Configure the DB instance for Multi-AZ deployment."
+        },
+        answer: ["C"],
+        explanation: "AWS VPC subnets are strictly bound to a single Availability Zone (they cannot span across AZs). Provisioning separate subnets in each AZ, spanning the Auto Scaling group across both AZs, and enabling RDS Multi-AZ achieves full Multi-AZ high availability."
+      },
+      {
+        id: 89,
+        topic: "Exam Topic 3",
+        text: "A company is building a new web-based customer relationship management application. The application will use several Amazon EC2 instances that are backed by Amazon Elastic Block Store (Amazon EBS) volumes behind an Application Load Balancer (ALB). The application will also use an Amazon Aurora database. All data for the application must be encrypted at rest and in transit.\n\nWhich solution will meet these requirements?",
+        options: {
+          A: "Use AWS Key Management Service (AWS KMS) certificates on the ALB to encrypt data in transit. Use AWS Certificate Manager (ACM) to encrypt the EBS volumes and Aurora database storage at rest.",
+          B: "Use the AWS root account to log in to the AWS Management Console. Upload the company's encryption certificate. While in the root account, select the option to turn on encryption for all data at rest and in transit for the account.",
+          C: "Use AWS Key Management Service (AWS KMS) to encrypt the EBS volumes and Aurora database storage at rest. Attach an AWS Certificate Manager (ACM) certificate to the ALB to encrypt data in transit.",
+          D: "Use BitLocker to encrypt all data at rest. Import the company's TLS certificate keys to AWS Key Management Service (AWS KMS). Attach the KMS keys to the ALB to encrypt data in transit."
+        },
+        answer: ["C"],
+        explanation: "AWS KMS encrypts EBS volumes and Amazon Aurora storage at rest, while AWS Certificate Manager (ACM) provisions SSL/TLS certificates attached to an Application Load Balancer to encrypt data in transit."
+      },
+      {
+        id: 90,
+        topic: "Exam Topic 3",
+        text: "A company needs to provide its employees with secure access to confidential and sensitive files. The company wants to ensure that the files can be accessed only by authorized users. The files must be downloaded securely to the employees' devices.\n\nThe files are stored in an on-premises Windows file server. However, due to an increase in remote usage, the file server is out of capacity.\n\nWhich solution will meet these requirements?",
+        options: {
+          A: "Migrate the file server to an Amazon EC2 instance in a public subnet. Configure the security group to limit inbound traffic to the employees' IP addresses.",
+          B: "Migrate the files to an Amazon FSx for Windows File Server file system. Integrate the Amazon FSx file system with the on-premises Active Directory. Configure AWS Client VPN.",
+          C: "Migrate the files to Amazon S3, and create a private VPC endpoint. Create a signed URL to allow download.",
+          D: "Migrate the files to Amazon S3, and create a public VPC endpoint. Allow employees to sign on with AWS IAM Identity Center (AWS Single Sign-On)."
+        },
+        answer: ["B"],
+        explanation: "Amazon FSx for Windows File Server preserves Windows SMB shares and Active Directory NTFS permissions, while AWS Client VPN lets remote employees establish an encrypted tunnel into the VPC to securely access and download files. (A private VPC endpoint in Option C is inaccessible from remote employee devices outside the VPC)."
+      },
+      {
+        id: 91,
+        topic: "Exam Topic 3",
+        text: "A company wants to configure its Amazon CloudFront distribution to use SSL/TLS certificates. The company does not want to use the default domain name for the distribution. Instead, the company wants to use a different domain name for the distribution.\n\nWhich solution will deploy the certificate without incurring any additional costs?",
+        options: {
+          A: "Request an Amazon-issued private certificate from AWS Certificate Manager (ACM) in the us-east-1 Region.",
+          B: "Request an Amazon-issued private certificate from AWS Certificate Manager (ACM) in the us-west-1 Region.",
+          C: "Request an Amazon-issued public certificate from AWS Certificate Manager (ACM) in the us-east-1 Region.",
+          D: "Request an Amazon-issued public certificate from AWS Certificate Manager (ACM) in the us-west-1 Region."
+        },
+        answer: ["C"],
+        explanation: "Public SSL/TLS certificates issued via AWS Certificate Manager (ACM) are free of charge (private ACM certificates incur monthly fees), and ACM certificates attached to Amazon CloudFront must be requested in the US East (N. Virginia) (us-east-1) Region."
+      },
+      {
+        id: 92,
+        topic: "Exam Topic 3",
+        text: "A solutions architect is designing the architecture for a software demonstration environment. The environment will run on Amazon EC2 instances in an Auto Scaling group behind an Application Load Balancer (ALB). The system will experience significant increases in traffic during working hours but is not required to operate on weekends.\n\nWhich combination of actions should the solutions architect take to ensure that the system can scale to meet demand? (Select TWO.)",
+        options: {
+          A: "Use AWS Auto Scaling to adjust the ALB capacity based on request rate.",
+          B: "Use AWS Auto Scaling to scale the capacity of the VPC internet gateway.",
+          C: "Launch the EC2 instances in multiple AWS Regions to distribute the load across Regions.",
+          D: "Use a target tracking scaling policy to scale the Auto Scaling group based on instance CPU utilization.",
+          E: "Use scheduled scaling to change the Auto Scaling group minimum, maximum, and desired capacity to zero for weekends. Revert to the default values at the start of the week."
+        },
+        answer: ["D", "E"],
+        multi: true,
+        explanation: "Target tracking scaling dynamically adds and removes EC2 instances during business hours based on CPU utilization (D), while scheduled scaling sets capacity to zero on weekends to eliminate idle compute costs (E). (ALBs and Internet Gateways scale automatically)."
+      },
+      {
+        id: 93,
+        topic: "Exam Topic 3",
+        text: "A company is designing a shared storage solution for a gaming application that is hosted in the AWS Cloud. The company needs the ability to use SMB clients to access data. The solution must be fully managed.\n\nWhich AWS solution meets these requirements?",
+        options: {
+          A: "Create an AWS DataSync task that shares the data as a mountable file system. Mount the file system to the application server.",
+          B: "Create an Amazon EC2 Windows instance. Install and configure a Windows file share role on the instance. Connect the application server to the file share.",
+          C: "Create an Amazon FSx for Windows File Server file system. Attach the file system to the origin server. Connect the application server to the file system.",
+          D: "Create an Amazon S3 bucket. Assign an IAM role to the application to grant access to the S3 bucket. Mount the S3 bucket to the application server."
+        },
+        answer: ["C"],
+        explanation: "Amazon FSx for Windows File Server is a fully managed AWS file storage service built on Windows Server that natively supports the Server Message Block (SMB) protocol."
+      },
+      {
+        id: 94,
+        topic: "Exam Topic 3",
+        text: "A company is using AWS to design a web application that will process insurance quotes. Users will request quotes from the application. Quotes must be separated by quote type, must be responded to within 24 hours, and must not get lost. The solution must maximize operational efficiency and must minimize maintenance.\n\nWhich solution meets these requirements?",
+        options: {
+          A: "Create multiple Amazon Kinesis data streams based on the quote type. Configure the web application to send messages to the proper data stream. Configure each backend group of application servers to use the Kinesis Client Library (KCL) to poll messages from its own data stream.",
+          B: "Create an AWS Lambda function and an Amazon Simple Notification Service (Amazon SNS) topic for each quote type. Subscribe the Lambda function to its associated SNS topic. Configure the application to publish requests for quotes to the appropriate SNS topic.",
+          C: "Create a single Amazon Simple Notification Service (Amazon SNS) topic. Subscribe Amazon Simple Queue Service (Amazon SQS) queues to the SNS topic. Configure SNS message filtering to publish messages to the proper SQS queue based on the quote type. Configure each backend application server to use its own SQS queue.",
+          D: "Create multiple Amazon Kinesis Data Firehose delivery streams based on the quote type to deliver data streams to an Amazon Elasticsearch Service (Amazon ES) cluster. Configure the application to send messages to the proper delivery stream. Configure each backend group of application servers to search for the messages from Amazon ES and process them accordingly."
+        },
+        answer: ["C"],
+        explanation: "A single Amazon SNS topic with subscription filter policies routing messages into dedicated SQS queues per quote type ensures durable message retention (so quotes are never lost) and clean routing without managing multiple topics or Kinesis shards."
+      },
+      {
+        id: 95,
+        topic: "Exam Topic 3",
+        text: "An ecommerce company is running a multi-tier application on AWS. The front-end and backend tiers run on Amazon EC2, and the database runs on Amazon RDS for MySQL. The backend tier communicates with the RDS instance. There are frequent calls to return identical data from the database that are causing performance slowdowns.\n\nWhich action should be taken to improve the performance of the backend?",
+        options: {
+          A: "Implement Amazon SNS to store the database calls.",
+          B: "Implement Amazon ElastiCache to cache the frequent database queries.",
+          C: "Implement an RDS for MySQL read replica to cache database calls.",
+          D: "Implement Amazon Kinesis Data Firehose to stream the calls to the database."
+        },
+        answer: ["B"],
+        explanation: "Amazon ElastiCache (Redis or Memcached) provides an in-memory caching tier in front of RDS to serve repeated identical read queries in sub-milliseconds and offload the database."
+      },
+      {
+        id: 96,
+        topic: "Exam Topic 3",
+        text: "A gaming company is moving its public scoreboard from a data center to the AWS Cloud. The company uses Amazon EC2 Windows Server instances behind an Application Load Balancer to host its dynamic application. The company needs a highly available storage solution for the application. The application consists of static files and dynamic server-side code.\n\nWhich combination of steps should a solutions architect take to meet these requirements? (Select TWO.)",
+        options: {
+          A: "Store the static files on Amazon S3. Use Amazon CloudFront to cache objects at the edge.",
+          B: "Store the static files on Amazon S3. Use Amazon ElastiCache to cache objects at the edge.",
+          C: "Store the server-side code on Amazon Elastic File System (Amazon EFS). Mount the EFS volume on each EC2 instance to share the files.",
+          D: "Store the server-side code on Amazon FSx for Windows File Server. Mount the FSx for Windows File Server volume on each EC2 instance to share the files.",
+          E: "Store the server-side code on a General Purpose SSD (gp2) Amazon Elastic Block Store (Amazon EBS) volume. Mount the EBS volume on each EC2 instance to share the files."
+        },
+        answer: ["A", "D"],
+        multi: true,
+        explanation: "Static assets should be hosted on Amazon S3 and cached globally at edge locations with Amazon CloudFront (A). Because the application runs on Windows Server EC2 instances (which do not support Linux NFS/EFS), Amazon FSx for Windows File Server provides the shared, highly available SMB file system for the dynamic server-side code (D)."
+      },
+      {
+        id: 97,
+        topic: "Exam Topic 3",
+        text: "A company has deployed a database in Amazon RDS for MySQL. Due to increased transactions, the database support team is reporting slow reads against the DB instance and recommends adding a read replica.\n\nWhich combination of actions should a solutions architect take before implementing this change? (Choose two.)",
+        options: {
+          A: "Enable binlog replication on the RDS primary node.",
+          B: "Choose a failover priority for the source DB instance.",
+          C: "Allow long-running transactions to complete on the source DB instance.",
+          D: "Create a global table and specify the AWS Regions where the table will be available.",
+          E: "Enable automatic backups on the source instance by setting the backup retention period to a value other than 0."
+        },
+        answer: ["C", "E"],
+        multi: true,
+        explanation: "Before creating an Amazon RDS Read Replica, automatic backups must be enabled on the source DB instance by setting the backup retention period to a value greater than 0 (E), and AWS recommends waiting for active long-running transactions to complete so the initial snapshot is not delayed (C)."
+      },
+      {
+        id: 98,
+        topic: "Exam Topic 3",
+        text: "A company needs to retain its AWS CloudTrail logs for 3 years. The company is enforcing CloudTrail across a set of AWS accounts by using AWS Organizations from the parent account. The CloudTrail target S3 bucket is configured with S3 Versioning enabled. An S3 Lifecycle policy is in place to delete current objects after 3 years.\n\nAfter the fourth year of use of the S3 bucket, the S3 bucket metrics show that the number of objects has continued to rise. However, the number of new CloudTrail logs that are delivered to the S3 bucket has remained consistent.\n\nWhich solution will delete objects that are older than 3 years in the MOST cost-effective manner?",
+        options: {
+          A: "Configure the organization's centralized CloudTrail trail to expire objects after 3 years.",
+          B: "Configure the S3 Lifecycle policy to delete previous versions as well as current versions.",
+          C: "Create an AWS Lambda function to enumerate and delete objects from Amazon S3 that are older than 3 years.",
+          D: "Configure the parent account as the owner of all objects that are delivered to the S3 bucket."
+        },
+        answer: ["B"],
+        explanation: "In a versioned S3 bucket, expiring current objects simply adds a delete marker and converts the objects into noncurrent (previous) versions, which continue to accumulate unless the S3 Lifecycle policy also expires noncurrent versions."
+      },
+      {
+        id: 99,
+        topic: "Exam Topic 3",
+        text: "A company that primarily runs its application servers on premises has decided to migrate to AWS. The company wants to minimize its need to scale its Internet Small Computer Systems Interface (iSCSI) storage on premises. The company wants only its recently accessed data to remain stored locally.\n\nWhich AWS solution should the company use to meet these requirements?",
+        options: {
+          A: "Amazon S3 File Gateway",
+          B: "AWS Storage Gateway Tape Gateway",
+          C: "AWS Storage Gateway Volume Gateway stored volumes",
+          D: "AWS Storage Gateway Volume Gateway cached volumes"
+        },
+        answer: ["D"],
+        explanation: "AWS Storage Gateway Volume Gateway in cached mode presents block storage volumes over iSCSI to on-premises application servers while storing the full dataset in Amazon S3 and caching only recently accessed data locally."
+      },
+      {
+        id: 100,
+        topic: "Exam Topic 3",
+        text: "A media company collects and analyzes user activity data on premises. The company wants to migrate this capability to AWS. The user activity data store will continue to grow and will be petabytes in size. The company needs to build a highly available data ingestion solution that facilitates on-demand analytics of existing data and new data with SQL.\n\nWhich solution will meet these requirements with the LEAST operational overhead?",
+        options: {
+          A: "Send activity data to an Amazon Kinesis data stream. Configure the stream to deliver the data to an Amazon S3 bucket.",
+          B: "Send activity data to an Amazon Kinesis Data Firehose delivery stream. Configure the stream to deliver the data to an Amazon Redshift cluster.",
+          C: "Place activity data in an Amazon S3 bucket. Configure Amazon S3 to run an AWS Lambda function on the data as the data arrives in the S3 bucket.",
+          D: "Create an ingestion service on Amazon EC2 instances that are spread across multiple Availability Zones. Configure the service to forward data to an Amazon RDS Multi-AZ database."
+        },
+        answer: ["B"],
+        explanation: "Amazon Kinesis Data Firehose provides serverless streaming ingestion directly into Amazon Redshift, a petabyte-scale data warehouse built for fast on-demand SQL analytics with minimal operational overhead."
+      }
+    ];
+
+    // =========================================================================
+    // APPLICATION STATE & PERSISTENCE
+    // =========================================================================
+    const BATCH_SIZE = 10;
+    const STORAGE_KEY = 'aws_saa_c03_quiz_state_v1';
+
+    let state = {
+      activeFilter: 'batch-0', // 'batch-0' .. 'batch-9' or 'missed'
+      currentIndexInList: 0,
+      examMode: 'instant', // 'instant' or 'batch'
+      streak: 0,
+      // userAnswers: { [questionId]: { selected: ['A'], submitted: true, isCorrect: true } }
+      userAnswers: {}
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+        }
+        const theme = localStorage.getItem('aws_saa_theme');
+        if (theme === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {
+        console.warn('Could not load saved state:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+    }
+
+    // =========================================================================
+    // FILTERING & HELPERS
+    // =========================================================================
+    function getFilteredQuestions() {
+      if (state.activeFilter === 'missed') {
+        return QUESTIONS.filter(q => {
+          const rec = state.userAnswers[q.id];
+          return rec && rec.submitted && !rec.isCorrect;
+        });
+      }
+      const batchIdx = parseInt(state.activeFilter.replace('batch-', ''), 10) || 0;
+      const start = batchIdx * BATCH_SIZE;
+      return QUESTIONS.slice(start, start + BATCH_SIZE);
+    }
+
+    function getMissedCount() {
+      return QUESTIONS.filter(q => {
+        const rec = state.userAnswers[q.id];
+        return rec && rec.submitted && !rec.isCorrect;
+      }).length;
+    }
+
+    function arraysEqualSet(a, b) {
+      if (!a || !b || a.length !== b.length) return false;
+      const sortedA = [...a].sort();
+      const sortedB = [...b].sort();
+      return sortedA.every((val, idx) => val === sortedB[idx]);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    // =========================================================================
+    // RENDERING ENGINE
+    // =========================================================================
+    function renderAll() {
+      renderHeaderStats();
+      renderBatchBar();
+      renderQuizView();
+    }
+
+    function renderHeaderStats() {
+      const submittedEntries = Object.values(state.userAnswers).filter(r => r.submitted);
+      const totalAnswered = submittedEntries.length;
+      const totalCorrect = submittedEntries.filter(r => r.isCorrect).length;
+      const pct = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+
+      document.getElementById('stat-score').textContent = `${totalCorrect} / ${totalAnswered}`;
+      document.getElementById('stat-pct').textContent = `(${pct}%)`;
+      document.getElementById('stat-streak').textContent = state.streak;
+      document.getElementById('overall-progress').style.width = `${(totalAnswered / QUESTIONS.length) * 100}%`;
+      document.getElementById('mode-label').textContent = state.examMode === 'instant' ? 'Instant Check' : 'Batch Mode';
+
+      const missedCount = getMissedCount();
+      document.getElementById('missed-count').textContent = missedCount;
+
+      const missedBtn = document.getElementById('btn-review-missed');
+      if (state.activeFilter === 'missed') {
+        missedBtn.classList.add('ring-2', 'ring-rose-500/50', 'border-rose-500', 'bg-rose-500/10');
+      } else {
+        missedBtn.classList.remove('ring-2', 'ring-rose-500/50', 'border-rose-500', 'bg-rose-500/10');
+      }
+    }
+
+    function renderBatchBar() {
+      const bar = document.getElementById('batch-bar');
+      bar.innerHTML = '';
+
+      for (let b = 0; b < 10; b++) {
+        const start = b * 10 + 1;
+        const end = (b + 1) * 10;
+        const batchQuestions = QUESTIONS.slice(b * 10, (b + 1) * 10);
+        const answeredCount = batchQuestions.filter(q => state.userAnswers[q.id]?.submitted).length;
+        const allCorrect = answeredCount === 10 && batchQuestions.every(q => state.userAnswers[q.id]?.isCorrect);
+        const isActive = state.activeFilter === `batch-${b}`;
+
+        const btn = document.createElement('button');
+        btn.onclick = () => selectBatch(b);
+        btn.className = `px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap border transition flex items-center gap-1.5 ${
+          isActive
+            ? 'bg-amber-500 text-slate-950 border-amber-500 font-semibold shadow-sm'
+            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-amber-500/50'
+        }`;
+
+        let statusDot = '';
+        if (allCorrect) {
+          statusDot = `<span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-slate-950' : 'bg-emerald-500'}"></span>`;
+        } else if (answeredCount > 0) {
+          statusDot = `<span class="text-[10px] opacity-75">(${answeredCount}/10)</span>`;
+        }
+
+        btn.innerHTML = `<span>Q${start}–${end}</span>${statusDot}`;
+        bar.appendChild(btn);
+      }
+    }
+
+    function renderQuizView() {
+      const list = getFilteredQuestions();
+      const emptyState = document.getElementById('empty-state');
+      const quizContainer = document.getElementById('quiz-container');
+
+      if (list.length === 0) {
+        emptyState.classList.remove('hidden');
+        quizContainer.classList.add('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      quizContainer.classList.remove('hidden');
+
+      if (state.currentIndexInList >= list.length) {
+        state.currentIndexInList = Math.max(0, list.length - 1);
+      }
+
+      const question = list[state.currentIndexInList];
+      const record = state.userAnswers[question.id] || { selected: [], submitted: false, isCorrect: false };
+      const isMulti = Boolean(question.multi || question.answer.length > 1);
+      const requiredCount = question.answer.length;
+
+      // Batch title
+      if (state.activeFilter === 'missed') {
+        document.getElementById('batch-title').textContent = `Reviewing Missed Questions (${state.currentIndexInList + 1} of ${list.length})`;
+      } else {
+        const b = parseInt(state.activeFilter.replace('batch-', ''), 10);
+        document.getElementById('batch-title').textContent = `Batch ${b + 1} (Questions ${b * 10 + 1}–${(b + 1) * 10})`;
+      }
+
+      // Render Question Navigation Dots
+      const dotsEl = document.getElementById('question-dots');
+      dotsEl.innerHTML = '';
+      list.forEach((q, idx) => {
+        const rec = state.userAnswers[q.id];
+        const isCurrent = idx === state.currentIndexInList;
+        const dot = document.createElement('button');
+        dot.onclick = () => {
+          state.currentIndexInList = idx;
+          saveState();
+          renderQuizView();
+        };
+        dot.textContent = q.id;
+        dot.title = `Jump to Question ${q.id}`;
+
+        let colorClasses = 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-amber-500/50';
+        if (rec?.submitted) {
+          colorClasses = rec.isCorrect
+            ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-600 dark:text-emerald-400 font-semibold'
+            : 'bg-rose-500/15 border-rose-500/50 text-rose-600 dark:text-rose-400 font-semibold';
+        } else if (rec?.selected?.length > 0) {
+          colorClasses = 'bg-amber-500/15 border-amber-500/50 text-amber-600 dark:text-amber-400';
+        }
+
+        const ringClass = isCurrent ? 'ring-2 ring-amber-500 scale-105' : '';
+        dot.className = `w-8 h-8 rounded-xl border text-xs font-mono transition flex items-center justify-center ${colorClasses} ${ringClass}`;
+        dotsEl.appendChild(dot);
+      });
+
+      // Card Header Meta
+      document.getElementById('q-number').textContent = `Question ${question.id} of ${QUESTIONS.length}`;
+      document.getElementById('q-topic').textContent = question.topic;
+
+      const multiBadge = document.getElementById('q-multi-badge');
+      if (isMulti) {
+        multiBadge.classList.remove('hidden');
+        multiBadge.textContent = `Select ${requiredCount === 2 ? 'TWO' : requiredCount}`;
+      } else {
+        multiBadge.classList.add('hidden');
+      }
+
+      // Question Text
+      const qTextEl = document.getElementById('q-text');
+      qTextEl.innerHTML = question.text
+        .split('\n\n')
+        .map(p => `<p>${escapeHtml(p).replace(/\n/g, '<br>')}</p>`)
+        .join('');
+
+      // Optional Policy/Code Block
+      const codeEl = document.getElementById('q-code-block');
+      if (question.code) {
+        codeEl.classList.remove('hidden');
+        codeEl.innerHTML = `<pre>${escapeHtml(question.code)}</pre>`;
+      } else {
+        codeEl.classList.add('hidden');
+      }
+
+      // Options List
+      const optionsEl = document.getElementById('options-list');
+      optionsEl.innerHTML = '';
+
+      Object.entries(question.options).forEach(([letter, text], index) => {
+        const isSelected = record.selected.includes(letter);
+        const isCorrectOption = question.answer.includes(letter);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => toggleOption(letter);
+
+        let containerStyle = 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 hover:border-amber-500/60 hover:bg-amber-500/5';
+        let badgeStyle = 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300';
+        let statusTag = '';
+
+        if (record.submitted) {
+          if (isCorrectOption && isSelected) {
+            containerStyle = 'border-emerald-500 bg-emerald-500/10 dark:bg-emerald-500/15';
+            badgeStyle = 'bg-emerald-500 border-emerald-500 text-slate-950 font-bold';
+            statusTag = `<span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">✓ Correct</span>`;
+          } else if (isCorrectOption && !isSelected) {
+            containerStyle = 'border-emerald-500/70 border-dashed bg-emerald-500/5';
+            badgeStyle = 'bg-emerald-500/20 border-emerald-500 text-emerald-600 dark:text-emerald-400 font-bold';
+            statusTag = `<span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">Correct Answer</span>`;
+          } else if (!isCorrectOption && isSelected) {
+            containerStyle = 'border-rose-500 bg-rose-500/10 dark:bg-rose-500/15';
+            badgeStyle = 'bg-rose-500 border-rose-500 text-white font-bold';
+            statusTag = `<span class="text-xs font-semibold text-rose-600 dark:text-rose-400 shrink-0">✕ Your Pick</span>`;
+          } else {
+            containerStyle = 'border-slate-200/70 dark:border-slate-800/60 opacity-60';
+          }
+        } else if (isSelected) {
+          containerStyle = 'border-amber-500 bg-amber-500/10 dark:bg-amber-500/15 ring-1 ring-amber-500/40';
+          badgeStyle = 'bg-amber-500 border-amber-500 text-slate-950 font-bold';
+        }
+
+        btn.className = `w-full text-left p-3.5 sm:p-4 rounded-xl border transition-all flex items-start gap-3.5 ${containerStyle}`;
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg border flex items-center justify-center font-mono text-xs shrink-0 mt-0.5 transition ${badgeStyle}">
+            ${letter}
+          </span>
+          <span class="flex-1 text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-200">
+            ${escapeHtml(text)}
+          </span>
+          ${statusTag}
+        `;
+        optionsEl.appendChild(btn);
+      });
+
+      // Explanation / Feedback Box
+      const feedbackBox = document.getElementById('feedback-box');
+      if (record.submitted) {
+        feedbackBox.classList.remove('hidden');
+        const iconEl = document.getElementById('feedback-icon');
+        const titleEl = document.getElementById('feedback-title');
+        const ansPill = document.getElementById('feedback-correct-ans');
+        const expEl = document.getElementById('feedback-explanation');
+
+        if (record.isCorrect) {
+          feedbackBox.className = 'mt-6 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 sm:p-5';
+          iconEl.className = 'w-7 h-7 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center shrink-0 font-bold text-sm mt-0.5';
+          iconEl.textContent = '✓';
+          titleEl.className = 'text-sm font-bold text-emerald-700 dark:text-emerald-400';
+          titleEl.textContent = 'Correct! Great architectural reasoning.';
+          ansPill.className = 'text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-700 dark:text-emerald-300';
+        } else {
+          feedbackBox.className = 'mt-6 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 sm:p-5';
+          iconEl.className = 'w-7 h-7 rounded-xl bg-rose-500 text-white flex items-center justify-center shrink-0 font-bold text-sm mt-0.5';
+          iconEl.textContent = '✕';
+          titleEl.className = 'text-sm font-bold text-rose-700 dark:text-rose-400';
+          titleEl.textContent = 'Incorrect — Review the AWS Best Practice below';
+          ansPill.className = 'text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-700 dark:text-rose-300';
+        }
+
+        ansPill.textContent = `Answer: ${question.answer.join(', ')}`;
+        expEl.textContent = question.explanation;
+      } else {
+        feedbackBox.classList.add('hidden');
+      }
+
+      // Navigation & Action Buttons
+      document.getElementById('btn-prev').disabled = state.currentIndexInList === 0;
+      document.getElementById('btn-next-label').textContent = state.currentIndexInList === list.length - 1 ? 'Finish' : 'Next';
+
+      const checkBtn = document.getElementById('btn-check');
+      const submitBatchBtn = document.getElementById('btn-submit-batch');
+
+      if (state.examMode === 'instant') {
+        submitBatchBtn.classList.add('hidden');
+        checkBtn.classList.remove('hidden');
+        if (record.submitted) {
+          checkBtn.disabled = true;
+          checkBtn.textContent = 'Checked ✓';
+        } else {
+          checkBtn.disabled = record.selected.length !== requiredCount;
+          checkBtn.textContent = isMulti ? `Check Answer (${record.selected.length}/${requiredCount})` : 'Check Answer';
+        }
+      } else {
+        checkBtn.classList.add('hidden');
+        const unsubmittedInList = list.some(q => !state.userAnswers[q.id]?.submitted);
+        if (unsubmittedInList) {
+          submitBatchBtn.classList.remove('hidden');
+        } else {
+          submitBatchBtn.classList.add('hidden');
+        }
+      }
+
+      // Batch Summary Banner
+      const summaryBox = document.getElementById('batch-summary');
+      const allInListSubmitted = list.length > 0 && list.every(q => state.userAnswers[q.id]?.submitted);
+      if (allInListSubmitted) {
+        const correctInList = list.filter(q => state.userAnswers[q.id]?.isCorrect).length;
+        const pct = Math.round((correctInList / list.length) * 100);
+        summaryBox.classList.remove('hidden');
+        document.getElementById('batch-summary-title').textContent =
+          state.activeFilter === 'missed'
+            ? `Missed Review Complete: ${correctInList} / ${list.length} (${pct}%)`
+            : `Batch Complete: ${correctInList} / ${list.length} Correct (${pct}%)`;
+        document.getElementById('batch-summary-desc').textContent =
+          pct >= 72
+            ? 'Passing score! (AWS SAA-C03 passing threshold is ~720/1000).'
+            : 'Keep reviewing the explanations above—aim for 75%+ before exam day.';
+
+        const nextBatchBtn = document.getElementById('btn-next-batch');
+        if (state.activeFilter.startsWith('batch-')) {
+          const b = parseInt(state.activeFilter.replace('batch-', ''), 10);
+          if (b < 9) {
+            nextBatchBtn.classList.remove('hidden');
+            nextBatchBtn.textContent = `Start Batch ${b + 2} (Q${(b + 1) * 10 + 1}–${(b + 2) * 10}) →`;
+          } else {
+            nextBatchBtn.classList.add('hidden');
+          }
+        } else {
+          nextBatchBtn.classList.add('hidden');
+        }
+      } else {
+        summaryBox.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // INTERACTION HANDLERS
+    // =========================================================================
+    function toggleOption(letter) {
+      const list = getFilteredQuestions();
+      const question = list[state.currentIndexInList];
+      if (!question) return;
+
+      const current = state.userAnswers[question.id] || { selected: [], submitted: false, isCorrect: false };
+      if (current.submitted) return; // Lock once graded
+
+      const isMulti = Boolean(question.multi || question.answer.length > 1);
+      const maxSelect = question.answer.length;
+
+      let nextSelected = [...current.selected];
+      if (isMulti) {
+        if (nextSelected.includes(letter)) {
+          nextSelected = nextSelected.filter(l => l !== letter);
+        } else {
+          if (nextSelected.length >= maxSelect) {
+            nextSelected.shift(); // Replace oldest pick
+          }
+          nextSelected.push(letter);
+        }
+      } else {
+        nextSelected = [letter];
+      }
+
+      state.userAnswers[question.id] = {
+        selected: nextSelected,
+        submitted: false,
+        isCorrect: false
+      };
+
+      saveState();
+      renderQuizView();
+      renderBatchBar();
+    }
+
+    function checkCurrentAnswer() {
+      const list = getFilteredQuestions();
+      const question = list[state.currentIndexInList];
+      if (!question) return;
+
+      const current = state.userAnswers[question.id];
+      if (!current || current.submitted) return;
+
+      if (current.selected.length !== question.answer.length) {
+        showToast(`Please select ${question.answer.length} option(s) first.`);
+        return;
+      }
+
+      const isCorrect = arraysEqualSet(current.selected, question.answer);
+      state.userAnswers[question.id] = {
+        selected: current.selected,
+        submitted: true,
+        isCorrect
+      };
+
+      if (isCorrect) {
+        state.streak += 1;
+      } else {
+        state.streak = 0;
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function submitCurrentBatch() {
+      const list = getFilteredQuestions();
+      let gradedAny = false;
+
+      list.forEach(q => {
+        const rec = state.userAnswers[q.id];
+        if (!rec?.submitted) {
+          const selected = rec?.selected || [];
+          const isCorrect = arraysEqualSet(selected, q.answer);
+          state.userAnswers[q.id] = {
+            selected,
+            submitted: true,
+            isCorrect
+          };
+          if (isCorrect) state.streak += 1;
+          else state.streak = 0;
+          gradedAny = true;
+        }
+      });
+
+      if (gradedAny) {
+        showToast('Batch graded! Review explanations below.');
+        saveState();
+        renderAll();
+      }
+    }
+
+    function nextQuestion() {
+      const list = getFilteredQuestions();
+      if (state.currentIndexInList < list.length - 1) {
+        state.currentIndexInList += 1;
+        saveState();
+        renderQuizView();
+      } else {
+        showToast('You are on the last question of this set.');
+      }
+    }
+
+    function prevQuestion() {
+      if (state.currentIndexInList > 0) {
+        state.currentIndexInList -= 1;
+        saveState();
+        renderQuizView();
+      }
+    }
+
+    function selectBatch(batchIndex) {
+      state.activeFilter = `batch-${batchIndex}`;
+      state.currentIndexInList = 0;
+      saveState();
+      renderAll();
+    }
+
+    function advanceToNextBatch() {
+      if (state.activeFilter.startsWith('batch-')) {
+        const b = parseInt(state.activeFilter.replace('batch-', ''), 10);
+        if (b < 9) {
+          selectBatch(b + 1);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+    }
+
+    function selectMissedFilter() {
+      state.activeFilter = 'missed';
+      state.currentIndexInList = 0;
+      saveState();
+      renderAll();
+    }
+
+    function toggleExamMode() {
+      state.examMode = state.examMode === 'instant' ? 'batch' : 'instant';
+      saveState();
+      renderAll();
+      showToast(state.examMode === 'instant' ? 'Switched to Instant Feedback Mode' : 'Switched to Batch Exam Mode');
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      localStorage.setItem('aws_saa_theme', isDark ? 'dark' : 'light');
+    }
+
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmReset() {
+      state.userAnswers = {};
+      state.streak = 0;
+      state.activeFilter = 'batch-0';
+      state.currentIndexInList = 0;
+      saveState();
+      closeResetModal();
+      renderAll();
+      showToast('All progress reset.');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // KEYBOARD SHORTCUTS (1-5 / A-E, Enter, ArrowLeft/Right)
+    // =========================================================================
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (!document.getElementById('reset-modal').classList.contains('hidden')) {
+        if (e.key === 'Escape') closeResetModal();
+        return;
+      }
+
+      const list = getFilteredQuestions();
+      const question = list[state.currentIndexInList];
+      if (!question) return;
+
+      const key = e.key.toUpperCase();
+      const optionKeys = Object.keys(question.options);
+
+      // Map 1-5 or A-E to option letters
+      const numIdx = ['1', '2', '3', '4', '5'].indexOf(key);
+      if (numIdx !== -1 && optionKeys[numIdx]) {
+        e.preventDefault();
+        toggleOption(optionKeys[numIdx]);
+        return;
+      }
+
+      if (optionKeys.includes(key)) {
+        e.preventDefault();
+        toggleOption(key);
+        return;
+      }
+
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const rec = state.userAnswers[question.id];
+        if (state.examMode === 'instant' && (!rec || !rec.submitted)) {
+          checkCurrentAnswer();
+        } else {
+          nextQuestion();
+        }
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        nextQuestion();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevQuestion();
+      }
+    });
+
+    // Initialize Application
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
